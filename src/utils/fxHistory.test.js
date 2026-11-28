@@ -41,16 +41,41 @@ describe('fetchFxHistory', () => {
   });
 
   it('surfaces failed responses and invalid payloads', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: false, status: 503 });
+    jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: false, status: 404 });
     await expect(fetchFxHistory(undefined, new Date('2026-11-27T00:00:00Z')))
-      .rejects.toThrow('FX history request failed (503)');
+      .rejects.toThrow('FX history request failed (404)');
 
-    jest.spyOn(global, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ rates: [] }),
-    });
+    jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ rates: [] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ rates: [] }) });
     await expect(fetchFxHistory(undefined, new Date('2026-11-27T00:00:00Z')))
       .rejects.toThrow('FX history response was invalid');
+  });
+
+  it('falls back to the legacy response when the v2 history endpoint fails', async () => {
+    const fetchMock = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: false, status: 404 })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          base: 'USD',
+          rates: { '2026-11-27': { EUR: 0.92, GBP: 0.76 } },
+        }),
+      });
+
+    await expect(fetchFxHistory(undefined, new Date('2026-11-27T00:00:00Z'))).resolves.toEqual([
+      {
+        date: '2026-11-27',
+        rates: { EUR: 0.92, GBP: 0.76, JPY: null, CHF: null, CNY: null },
+      },
+    ]);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://api.frankfurter.dev/v1/2025-11-27..2026-11-27?from=USD&to=EUR,GBP,JPY,CHF,CNY',
+      { signal: undefined },
+    );
   });
 });
 
@@ -80,6 +105,31 @@ describe('fetchFxLatest', () => {
       json: async () => [{ date: '2026-11-27', base: 'USD', quote: 'EUR', rate: 0.9 }],
     });
     await expect(fetchFxLatest()).rejects.toThrow('FX reference response was incomplete');
+  });
+
+  it('falls back to the legacy response when the v2 latest endpoint fails', async () => {
+    const quotes = ['EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'INR', 'BRL', 'ZAR'];
+    const fetchMock = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: false, status: 404 })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          base: 'USD',
+          date: '2026-11-27',
+          rates: Object.fromEntries(quotes.map((quote, index) => [quote, index + 1])),
+        }),
+      });
+
+    await expect(fetchFxLatest()).resolves.toEqual({
+      date: '2026-11-27',
+      base: 'USD',
+      rates: Object.fromEntries(quotes.map((quote, index) => [quote, index + 1])),
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://api.frankfurter.dev/v1/latest?from=USD&to=EUR,GBP,JPY,CHF,CAD,AUD,CNY,INR,BRL,ZAR',
+      { signal: undefined },
+    );
   });
 });
 

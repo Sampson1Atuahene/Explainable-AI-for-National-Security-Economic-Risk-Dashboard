@@ -1,19 +1,75 @@
 const FX_API_BASE = 'https://api.frankfurter.dev/v2/rates';
+const FX_LEGACY_API_BASE = 'https://api.frankfurter.dev/v1';
 
 export const FX_HISTORY_CURRENCIES = ['EUR', 'GBP', 'JPY', 'CHF', 'CNY'];
 export const FX_LATEST_CURRENCIES = ['EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'INR', 'BRL', 'ZAR'];
 
-async function fetchRows(url, signal, requestName) {
+async function fetchPayload(url, signal, requestName) {
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`${requestName} request failed (${response.status})`);
-  const payload = await response.json();
-  if (!Array.isArray(payload)) throw new Error(`${requestName} response was invalid`);
-  return payload;
+  return response.json();
+}
+
+async function fetchRowsWithFallback(primaryUrl, fallbackUrl, signal, requestName, normalizePayload) {
+  try {
+    const rows = normalizePayload(await fetchPayload(primaryUrl, signal, requestName));
+    if (!Array.isArray(rows)) throw new Error(`${requestName} response was invalid`);
+    return rows;
+  } catch (error) {
+    if (signal?.aborted || error?.name === 'AbortError') throw error;
+
+    const rows = normalizePayload(await fetchPayload(fallbackUrl, signal, requestName));
+    if (!Array.isArray(rows)) throw new Error(`${requestName} response was invalid`);
+    return rows;
+  }
+}
+
+function normalizeLatestPayload(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (
+    !payload ||
+    payload.base !== 'USD' ||
+    typeof payload.date !== 'string' ||
+    !payload.rates ||
+    typeof payload.rates !== 'object' ||
+    Array.isArray(payload.rates)
+  ) return null;
+  return Object.entries(payload.rates).map(([quote, rate]) => ({
+    date: payload.date,
+    base: payload.base,
+    quote,
+    rate,
+  }));
+}
+
+function normalizeHistoryPayload(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (
+    !payload ||
+    payload.base !== 'USD' ||
+    !payload.rates ||
+    typeof payload.rates !== 'object' ||
+    Array.isArray(payload.rates)
+  ) return null;
+  return Object.entries(payload.rates).flatMap(([date, rates]) => (
+    Object.entries(rates || {}).map(([quote, rate]) => ({
+      date,
+      base: payload.base,
+      quote,
+      rate,
+    }))
+  ));
 }
 
 export async function fetchFxLatest(signal) {
   const quotes = FX_LATEST_CURRENCIES.join(',');
-  const rows = await fetchRows(`${FX_API_BASE}?base=USD&quotes=${quotes}`, signal, 'FX reference');
+  const rows = await fetchRowsWithFallback(
+    `${FX_API_BASE}?base=USD&quotes=${quotes}`,
+    `${FX_LEGACY_API_BASE}/latest?from=USD&to=${quotes}`,
+    signal,
+    'FX reference',
+    normalizeLatestPayload,
+  );
   const latestDate = rows.reduce(
     (date, point) => (
       point?.base === 'USD' &&
@@ -39,16 +95,28 @@ function toISODate(date) {
   return date.toISOString().slice(0, 10);
 }
 
-function getHistoryUrl(now) {
+function getHistoryUrls(now) {
   const endDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const startDate = new Date(endDate);
   startDate.setUTCDate(startDate.getUTCDate() - 365);
   const symbols = FX_HISTORY_CURRENCIES.join(',');
-  return `${FX_API_BASE}?base=USD&quotes=${symbols}&from=${toISODate(startDate)}&to=${toISODate(endDate)}`;
+  const from = toISODate(startDate);
+  const to = toISODate(endDate);
+  return [
+    `${FX_API_BASE}?base=USD&quotes=${symbols}&from=${from}&to=${to}`,
+    `${FX_LEGACY_API_BASE}/${from}..${to}?from=USD&to=${symbols}`,
+  ];
 }
 
 export async function fetchFxHistory(signal, now = new Date()) {
-  const rows = await fetchRows(getHistoryUrl(now), signal, 'FX history');
+  const [primaryUrl, fallbackUrl] = getHistoryUrls(now);
+  const rows = await fetchRowsWithFallback(
+    primaryUrl,
+    fallbackUrl,
+    signal,
+    'FX history',
+    normalizeHistoryPayload,
+  );
   return rowsToHistory(rows);
 }
 
