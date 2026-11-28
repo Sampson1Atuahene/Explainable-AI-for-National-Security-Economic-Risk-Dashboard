@@ -45,8 +45,8 @@ function Predictions({ indicatorData, geographyName }) {
           </div>
         </div>
         <p className="horizon-explanation">
-          These projections extrapolate the latest up to ten annual observations using a simple least-squares trend.
-          They are not a trained, calibrated or back-tested crisis model.
+          These projections support Dr. Atuahene’s proposed economic-risk research by extrapolating up to ten annual public observations.
+          They are not a trained, calibrated or back-tested crisis model and do not replace institution-specific analysis.
         </p>
       </section>
 

@@ -1,17 +1,18 @@
 # ATLAS: Explainable AI for Systemic Financial Risk
 
-ATLAS is a **public macro-financial screening prototype** focused on explainable
-analysis of systemic financial risk, macroeconomic policy, and financial
-stability in the United States. It is an initial step toward the U.S. bank
-early-warning research described in the author's plan; it is **not a bank
-early-warning model**.
+ATLAS is the public research dashboard of **Dr. Sampson Atuahene**. It reflects
+his proposed national-interest work: integrating explainable AI and advanced
+machine-learning concepts with transparent analysis of systemic financial risk,
+macroeconomic policy impacts, and U.S. economic resilience. The current build
+is a public-source screening and research prototype; it is **not a trained
+bank early-warning model**.
 
 | Project information | |
 | --- | --- |
 | Status | Public prototype · pre-release |
 | Default geography | United States |
 | Main data | World Bank Indicators API; Frankfurter / ECB daily FX reference |
-| Interface | Risk overview, Time analysis, Methodology, About |
+| Interface | Financial risk, Risk projections, Policy & market context, Methodology, About |
 | Deployment | [GitHub Pages](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/) |
 | Source | [GitHub repository](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard) |
 

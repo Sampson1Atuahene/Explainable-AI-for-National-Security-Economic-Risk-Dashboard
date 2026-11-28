@@ -1,7 +1,7 @@
 {
   "short_name": "ATLAS",
-  "name": "ATLAS National Economic Resilience Intelligence",
-  "description": "Transparent national economic resilience, macro-financial, and banking risk intelligence.",
+  "name": "ATLAS — Explainable AI for U.S. Economic Resilience",
+  "description": "Dr. Sampson Atuahene's research prototype for explainable financial-risk detection, macroeconomic policy evaluation, and transparent economic decision support.",
   "icons": [
     {
       "src": "/logo192.svg",

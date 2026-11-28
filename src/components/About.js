@@ -26,7 +26,7 @@ function About() {
           <div className="methodology-icon"><BookOpen size={18} /></div>
           <p className="eyebrow">RESEARCH BASIS</p>
           <h3>Related work</h3>
-          <p>Research paper titles and public links have not yet been provided. Add verified citations here before describing individual papers as evidence for the prototype.</p>
+          <p>The project extends Dr. Atuahene’s research in quantitative econometric modeling, time-series analysis, corporate governance, financial-sector stability, and macroeconomic policy. The active prototype demonstrates three NIW-aligned research themes: transparent systemic-risk monitoring, explainable economic-policy analysis, and data-driven national economic-resilience support.</p>
         </article>
 
         <article className="panel about-card">

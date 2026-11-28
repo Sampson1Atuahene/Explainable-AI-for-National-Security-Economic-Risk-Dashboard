@@ -54,7 +54,7 @@ function Methodology({ geography, coverage, indicatorCount, indicators, lastRefr
         <div>
           <p className="eyebrow">MODEL GOVERNANCE</p>
           <h2>Transparent by design</h2>
-          <p>ATLAS is a public macro-financial screening prototype and the first step toward a proposed U.S. bank early-warning model. Every displayed score is derived from visible inputs and documented rules; it is not a bank-level prediction, credit rating or regulatory determination.</p>
+          <p>ATLAS is a public implementation of Dr. Sampson Atuahene’s proposed research direction: applying explainable AI to systemic financial-risk detection, macroeconomic policy evaluation, and transparent national economic-security analysis. Every displayed score is derived from visible inputs and documented rules; it is not a validated bank-level prediction, credit rating or regulatory determination.</p>
         </div>
         <div className="governance-status">
           <BadgeCheck size={22} />
