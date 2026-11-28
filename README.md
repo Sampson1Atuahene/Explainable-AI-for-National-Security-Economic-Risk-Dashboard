@@ -12,7 +12,7 @@ bank early-warning model**.
 | Status | Public prototype · pre-release |
 | Default geography | United States |
 | Main data | World Bank Indicators API; Frankfurter / ECB daily FX reference |
-| Interface | Financial risk, Research agenda, Risk projections, Policy & market context, Methodology, About |
+| Interface | Demo guide, Financial risk, Research agenda, Risk projections, Policy & market context, Methodology, About |
 | Deployment | [GitHub Pages](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/) |
 | Source | [GitHub repository](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard) |
 
@@ -37,6 +37,8 @@ bank early-warning model**.
 - Includes a Research agenda page that separates the NIW-aligned research
   direction from capabilities available in the current prototype.
 - Provides on-demand explanations for key figures and chart points.
+- Includes a four-minute reviewer walkthrough with current data-source status
+  and clear prototype limitations.
 - Includes an optional live research assistant that searches the web and
   summarizes results with source links through a separately deployed Worker.
 - Shows unavailable observations as “No data” rather than imputing a value.
@@ -110,6 +112,13 @@ policy evaluation, and economic-security vulnerability monitoring to the
 current prototype, while labeling proposed work that is not yet implemented.
 Use the information buttons on summary figures and charts, or select a chart
 point, to open an explanation of the metric, period, and limitations.
+
+### Demo guide
+
+The Demo guide provides a short reviewer walkthrough, current source status,
+and a suggested description that distinguishes implemented capabilities from
+future research. It is designed to help present the prototype accurately; it
+does not create sample or simulated observations.
 
 ### Live research assistant
 
@@ -329,6 +338,7 @@ src/
   App.js                    Dashboard, API loading, scoring, and exports
   components/
     About.js                Author, research basis, citation, and project status
+    Demonstration.js        Reviewer walkthrough and source-status checklist
     FigureExplanation.js    Accessible figure explanations and dialogs
     Methodology.js          Methodology, data dictionary, and PDF download
     Predictions.js          Experimental trend-based risk projections

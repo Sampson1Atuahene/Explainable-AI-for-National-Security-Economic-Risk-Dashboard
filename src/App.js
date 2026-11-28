@@ -33,6 +33,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import * as XLSX from 'xlsx';
 import About from './components/About';
+import Demonstration from './components/Demonstration';
 import { FigureDialog, FigureExplanation } from './components/FigureExplanation';
 import Methodology from './components/Methodology';
 import Predictions from './components/Predictions';
@@ -248,7 +249,7 @@ function getRiskTone(score) {
 function App() {
   const [activePage, setActivePage] = useState(() => {
     const initialPage = window.location.hash.slice(1);
-    return ['research', 'predictions', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
+    return ['demo', 'research', 'predictions', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
   });
   const [countries, setCountries] = useState([]);
   const [countryError, setCountryError] = useState('');
@@ -270,7 +271,7 @@ function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const page = window.location.hash.slice(1);
-      setActivePage(['research', 'predictions', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
+      setActivePage(['demo', 'research', 'predictions', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -515,6 +516,7 @@ function App() {
         </a>
         <div className="sidebar-label">WORKSPACE</div>
         <button aria-current={activePage === 'overview' ? 'page' : undefined} className={`nav-link ${activePage === 'overview' ? 'active' : ''}`} onClick={() => navigateToPage('overview')} type="button"><Activity size={17} /> Financial risk</button>
+        <button aria-current={activePage === 'demo' ? 'page' : undefined} className={`nav-link ${activePage === 'demo' ? 'active' : ''}`} onClick={() => navigateToPage('demo')} type="button"><Clock3 size={17} /> Demo guide</button>
         <button aria-current={activePage === 'research' ? 'page' : undefined} className={`nav-link ${activePage === 'research' ? 'active' : ''}`} onClick={() => navigateToPage('research')} type="button"><BrainCircuit size={17} /> Research agenda</button>
         <button aria-current={activePage === 'predictions' ? 'page' : undefined} className={`nav-link ${activePage === 'predictions' ? 'active' : ''}`} onClick={() => navigateToPage('predictions')} type="button"><Sparkles size={17} /> Risk projections</button>
         <button aria-current={activePage === 'analysis' ? 'page' : undefined} className={`nav-link ${activePage === 'analysis' ? 'active' : ''}`} onClick={() => navigateToPage('analysis')} type="button"><TrendingUp size={17} /> Policy & market context</button>
@@ -543,6 +545,8 @@ function App() {
             <p className="eyebrow">DR. SAMPSON ATUAHENE · EXPLAINABLE AI RESEARCH PROTOTYPE</p>
             <h1>{activePage === 'predictions'
               ? 'Macro-financial risk projections'
+              : activePage === 'demo'
+                ? 'Project demonstration guide'
               : activePage === 'research'
                 ? 'Research agenda'
               : activePage === 'analysis'
@@ -554,6 +558,8 @@ function App() {
                     : 'U.S. economic & financial resilience'}</h1>
             <p className="page-subtitle">{activePage === 'predictions'
               ? 'Transparent trend extrapolation for systemic-risk indicators supporting Dr. Atuahene’s proposed early-warning research.'
+              : activePage === 'demo'
+                ? 'A four-minute walkthrough for officers and other project reviewers.'
               : activePage === 'research'
                 ? 'The research program, its national relevance, and the distinction between current prototype and future work.'
               : activePage === 'analysis'
@@ -567,7 +573,7 @@ function App() {
           <div className="updated-label"><Clock3 size={15} />{lastRefreshed ? `Retrieved ${lastRefreshed.toLocaleTimeString()}` : 'Connecting to source'}</div>
         </section>
 
-        {activePage !== 'about' && activePage !== 'research' && (
+        {activePage !== 'about' && activePage !== 'research' && activePage !== 'demo' && (
           <>
         <section className="filter-bar" aria-label="Geography filters">
           <div className="filter-intro"><Globe2 size={18} /><div><strong>Geographic lens</strong><small>Drill from a World Bank region to a country.</small></div></div>
@@ -838,6 +844,18 @@ function App() {
           />
         )}
         {activePage === 'research' && <ResearchAgenda />}
+        {activePage === 'demo' && (
+          <Demonstration
+            assistantConfigured={Boolean(process.env.REACT_APP_ASSISTANT_API_URL)}
+            coverage={coverage}
+            fxData={fxData}
+            fxError={fxError}
+            fxLoading={fxLoading}
+            indicatorCount={INDICATORS.length}
+            lastRefreshed={lastRefreshed}
+            onNavigate={navigateToPage}
+          />
+        )}
         {activePage === 'methodology' && (
           <Methodology
             geography={geographyName}
