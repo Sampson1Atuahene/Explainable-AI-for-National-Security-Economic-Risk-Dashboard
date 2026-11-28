@@ -1,4 +1,4 @@
-import { aggregateFxHistory, fetchFxHistory } from './fxHistory';
+import { aggregateFxHistory, fetchFxHistory, fetchFxLatest } from './fxHistory';
 
 describe('fetchFxHistory', () => {
   afterEach(() => {
@@ -8,12 +8,18 @@ describe('fetchFxHistory', () => {
   it('requests one year of public USD reference history and sorts observations', async () => {
     const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
-      json: async () => ({
-        rates: {
-          '2026-11-27': { EUR: 0.92, GBP: 0.76, JPY: 159, CHF: 0.83, CNY: 6.65 },
-          '2026-11-26': { EUR: 0.91, GBP: 0.75, JPY: 158, CHF: 0.82, CNY: 6.64 },
-        },
-      }),
+      json: async () => [
+        { date: '2026-11-27', base: 'USD', quote: 'EUR', rate: 0.92 },
+        { date: '2026-11-27', base: 'USD', quote: 'GBP', rate: 0.76 },
+        { date: '2026-11-27', base: 'USD', quote: 'JPY', rate: 159 },
+        { date: '2026-11-27', base: 'USD', quote: 'CHF', rate: 0.83 },
+        { date: '2026-11-27', base: 'USD', quote: 'CNY', rate: 6.65 },
+        { date: '2026-11-26', base: 'USD', quote: 'EUR', rate: 0.91 },
+        { date: '2026-11-26', base: 'USD', quote: 'GBP', rate: 0.75 },
+        { date: '2026-11-26', base: 'USD', quote: 'JPY', rate: 158 },
+        { date: '2026-11-26', base: 'USD', quote: 'CHF', rate: 0.82 },
+        { date: '2026-11-26', base: 'USD', quote: 'CNY', rate: 6.64 },
+      ],
     });
     const signal = new AbortController().signal;
 
@@ -29,7 +35,7 @@ describe('fetchFxHistory', () => {
     ]);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.frankfurter.dev/v1/2025-11-27..2026-11-27?base=USD&symbols=EUR,GBP,JPY,CHF,CNY',
+      'https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR,GBP,JPY,CHF,CNY&from=2025-11-27&to=2026-11-27',
       { signal },
     );
   });
@@ -45,6 +51,35 @@ describe('fetchFxHistory', () => {
     });
     await expect(fetchFxHistory(undefined, new Date('2026-11-27T00:00:00Z')))
       .rejects.toThrow('FX history response was invalid');
+  });
+});
+
+describe('fetchFxLatest', () => {
+  it('converts v2 quote rows into a complete latest snapshot', async () => {
+    const quotes = ['EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'INR', 'BRL', 'ZAR'];
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => quotes.map((quote, index) => ({
+        date: '2026-11-27',
+        base: 'USD',
+        quote,
+        rate: index + 1,
+      })),
+    });
+
+    await expect(fetchFxLatest()).resolves.toEqual({
+      date: '2026-11-27',
+      base: 'USD',
+      rates: Object.fromEntries(quotes.map((quote, index) => [quote, index + 1])),
+    });
+  });
+
+  it('reports an incomplete latest snapshot instead of fabricating rates', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => [{ date: '2026-11-27', base: 'USD', quote: 'EUR', rate: 0.9 }],
+    });
+    await expect(fetchFxLatest()).rejects.toThrow('FX reference response was incomplete');
   });
 });
 

@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AlertTriangle, Clock3, Radio, TrendingUp } from 'lucide-react';
+import { FigureDialog, FigureExplanation } from './FigureExplanation';
 import { aggregateFxHistory, fetchFxHistory } from '../utils/fxHistory';
 
 const HORIZONS = [
@@ -57,6 +58,7 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
   const [fxHistory, setFxHistory] = React.useState([]);
   const [historyLoading, setHistoryLoading] = React.useState(true);
   const [historyError, setHistoryError] = React.useState('');
+  const [figureExplanation, setFigureExplanation] = React.useState(null);
   const tabRefs = React.useRef([]);
   const selectedHorizon = HORIZONS.find((item) => item.id === horizon);
   const observedYears = new Set(chartData.map((item) => item.year)).size;
@@ -69,6 +71,22 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
     rate: point.rates[currency],
   }));
   const availableSeries = ['monthly', 'weekly', 'daily'].includes(horizon);
+
+  const explainChartPoint = (chartState, type) => {
+    const point = chartState?.activePayload?.[0];
+    if (!point || !Number.isFinite(Number(point.value))) return;
+    if (type === 'fx') {
+      setFigureExplanation({
+        title: `${currency} per USD · ${point.payload.date}`,
+        description: `The selected point is the observed ${point.value} ${currency} per 1 USD on ${point.payload.date}. It is a historical reference rate, not an executable quote or a forecast.`,
+      });
+      return;
+    }
+    setFigureExplanation({
+      title: `${point.name} · ${point.payload.year}`,
+      description: `The chart reports ${Number(point.value).toFixed(1)}% for ${point.name.toLowerCase()} in ${point.payload.year}. This is an annual World Bank observation for ${locationName}; it is not a real-time measure or causal estimate.`,
+    });
+  };
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -172,6 +190,7 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
             <section className="fx-history-panel" aria-label={`${selectedHorizon.label} FX reference history`}>
               <div className="fx-history-controls">
                 <label htmlFor="fx-history-currency">Currency per USD</label>
+                <FigureExplanation title="Historical FX reference chart" label="Explain FX chart">This chart uses observed Frankfurter / ECB USD reference rates. Weekly and monthly views retain the last reported observation in each period; non-business days are omitted, not interpolated. Click a chart point to see its date and value. Rates are indicative, not transaction prices.</FigureExplanation>
                 <select
                   id="fx-history-currency"
                   aria-label="FX history currency"
@@ -188,7 +207,11 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
                 <div className="fx-history-error" role="alert"><AlertTriangle size={15} />{historyError}</div>
               ) : selectedRates.length ? (
                 <ResponsiveContainer width="100%" height={220}>
-                  <LineChart data={selectedRates} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                  <LineChart
+                    data={selectedRates}
+                    margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
+                    onClick={(chartState) => explainChartPoint(chartState, 'fx')}
+                  >
                     <CartesianGrid stroke="#e9eef5" strokeDasharray="3 5" vertical={false} />
                     <XAxis dataKey="date" tick={{ fill: '#8290a4', fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={28} />
                     <YAxis domain={['auto', 'auto']} tick={{ fill: '#8290a4', fontSize: 10 }} axisLine={false} tickLine={false} />
@@ -247,12 +270,17 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
             <p className="eyebrow">LONG-RUN CONTEXT · ANNUAL ONLY</p>
             <h2>Reported macro &amp; banking indicators</h2>
           </div>
+          <FigureExplanation title="Annual macro and banking indicators" label="Explain annual macro chart">Reported annual GDP growth, inflation, and nonperforming-loan observations. Click a point to inspect its value and year. These series are context, not a forecast; observations are not converted into monthly or intraday data.</FigureExplanation>
           <span className="source-pill"><Clock3 size={13} /> World Bank Open Data</span>
         </div>
         {chartData.length ? (
           <div className="chart-area">
             <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+              <AreaChart
+                data={chartData}
+                margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
+                onClick={explainChartPoint}
+              >
                 <defs>
                   <linearGradient id="annualGdpFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#2784ef" stopOpacity={0.2} />
@@ -278,6 +306,11 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
         ) : <div className="empty-chart">Annual history will appear when source observations are available.</div>}
         <div className="table-footnote">The chart shows reported annual observations only. It is structural context and does not imply monthly, weekly, daily, hourly or per-minute coverage.</div>
       </section>
+      {figureExplanation && (
+        <FigureDialog title={figureExplanation.title} onClose={() => setFigureExplanation(null)}>
+          <p>{figureExplanation.description}</p>
+        </FigureDialog>
+      )}
     </section>
   );
 }

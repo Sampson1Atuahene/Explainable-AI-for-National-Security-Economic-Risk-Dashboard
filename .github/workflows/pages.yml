@@ -31,6 +31,8 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          REACT_APP_ASSISTANT_API_URL: ${{ vars.ASSISTANT_API_URL }}
         run: npm run build
 
       - name: Setup Pages

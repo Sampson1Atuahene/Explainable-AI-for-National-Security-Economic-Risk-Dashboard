@@ -20,12 +20,18 @@ describe('TimeAnalysis horizon tabs', () => {
     };
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({
-        rates: {
-          '2026-11-26': { EUR: 0.91, GBP: 0.75, JPY: 158, CHF: 0.82, CNY: 6.64 },
-          '2026-11-27': { EUR: 0.92, GBP: 0.76, JPY: 159, CHF: 0.83, CNY: 6.65 },
-        },
-      }),
+      json: async () => [
+        { date: '2026-11-26', base: 'USD', quote: 'EUR', rate: 0.91 },
+        { date: '2026-11-26', base: 'USD', quote: 'GBP', rate: 0.75 },
+        { date: '2026-11-26', base: 'USD', quote: 'JPY', rate: 158 },
+        { date: '2026-11-26', base: 'USD', quote: 'CHF', rate: 0.82 },
+        { date: '2026-11-26', base: 'USD', quote: 'CNY', rate: 6.64 },
+        { date: '2026-11-27', base: 'USD', quote: 'EUR', rate: 0.92 },
+        { date: '2026-11-27', base: 'USD', quote: 'GBP', rate: 0.76 },
+        { date: '2026-11-27', base: 'USD', quote: 'JPY', rate: 159 },
+        { date: '2026-11-27', base: 'USD', quote: 'CHF', rate: 0.83 },
+        { date: '2026-11-27', base: 'USD', quote: 'CNY', rate: 6.65 },
+      ],
     });
   });
 

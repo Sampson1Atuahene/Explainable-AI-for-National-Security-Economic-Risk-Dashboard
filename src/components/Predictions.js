@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle, ArrowRight, Calculator, Clock3, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Calculator, Clock3 } from 'lucide-react';
+import { FigureExplanation } from './FigureExplanation';
 import { predictScreening } from '../utils/prediction';
 
 function getTone(score) {
@@ -52,7 +53,7 @@ function Predictions({ indicatorData, geographyName }) {
 
       <div className="forecast-summary-grid">
         <article className={`signal-card forecast-card ${tone}`}>
-          <div className="card-topline"><span>PROJECTED SCREENING SIGNAL</span><ShieldCheck size={18} /></div>
+          <div className="card-topline"><span>PROJECTED SCREENING SIGNAL</span><FigureExplanation title="Projected screening signal" label="Explain projected screening signal">A heuristic score from 0 to 10 calculated by applying the existing indicator risk rules to linear-trend projections. It is experimental trend extrapolation—not a validated crisis probability, bank-specific prediction, or calibrated forecast.</FigureExplanation></div>
           <div className="signal-number">
             {forecast.score === null ? 'N/A' : forecast.score.toFixed(1)}<small>{forecast.score === null ? '' : '/ 10'}</small>
           </div>
@@ -94,7 +95,7 @@ function Predictions({ indicatorData, geographyName }) {
                     <td><strong>{projection.name}</strong></td>
                     <td>{projection.latestValue === null ? 'No data' : `${projection.latestValue.toFixed(projection.decimals)}${projection.unit === '%' ? '%' : ` ${projection.unit}`}`}<small className="forecast-period">{projection.latestYear}</small></td>
                     <td><ArrowRight size={14} /></td>
-                    <td className="value-cell">{formatProjection(projection)}</td>
+                    <td className="value-cell"><FigureExplanation title={`${projection.name} projection`} label={`Explain ${projection.name} projection`}>The displayed estimate extrapolates the latest up to ten annual observations with a least-squares line. The annual trend is {projection.trend.toFixed(projection.decimals)} {projection.unit} per year (R² {projection.rSquared.toFixed(2)}); this fit statistic is not a forecast confidence interval. Missing data are not imputed.</FigureExplanation> {formatProjection(projection)}</td>
                     <td>{projection.targetYear}</td>
                     <td>{projection.trend >= 0 ? '+' : ''}{projection.trend.toFixed(projection.decimals)} / yr</td>
                     <td>{projection.rSquared.toFixed(2)}</td>

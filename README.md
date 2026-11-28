@@ -12,7 +12,7 @@ bank early-warning model**.
 | Status | Public prototype · pre-release |
 | Default geography | United States |
 | Main data | World Bank Indicators API; Frankfurter / ECB daily FX reference |
-| Interface | Financial risk, Risk projections, Policy & market context, Methodology, About |
+| Interface | Financial risk, Research agenda, Risk projections, Policy & market context, Methodology, About |
 | Deployment | [GitHub Pages](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/) |
 | Source | [GitHub repository](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard) |
 
@@ -34,14 +34,21 @@ bank early-warning model**.
   screening method, and caveats.
 - Provides Methodology and About pages, a data dictionary, and a downloadable
   methodology PDF.
+- Includes a Research agenda page that separates the NIW-aligned research
+  direction from capabilities available in the current prototype.
+- Provides on-demand explanations for key figures and chart points.
+- Includes an optional live research assistant that searches the web and
+  summarizes results with source links through a separately deployed Worker.
 - Shows unavailable observations as “No data” rather than imputing a value.
 
 World Bank and Frankfurter requests are made directly by the browser. The
-deployed frontend does not depend on a private API key, application server, or
-API proxy. Availability depends on the public provider, the user's network,
-and the browser allowing the cross-origin request. Data requests are refreshed
-when the app loads, on the user's refresh action, and periodically while it is
-open.
+economic data feeds do not depend on a private API key or application server.
+The optional research assistant uses a Cloudflare Worker to keep Tavily and
+OpenAI API keys out of the browser. The assistant is unavailable until the
+Worker is deployed and its public URL is configured. Do not send sensitive
+information to the assistant: submitted questions are sent to Tavily and
+OpenAI for search and summarization. Data requests are refreshed when the app
+loads, on the user's refresh action, and periodically while it is open.
 
 ## Pages and user interface
 
@@ -95,6 +102,50 @@ validated predictive model. Missing observations are not imputed, and short or
 volatile series can produce unreliable values. The page must not be interpreted
 as a probability of crisis, institution solvency prediction, credit rating,
 investment recommendation, or regulatory result.
+
+### Research agenda and figure explanations
+
+The Research agenda page connects systemic-risk early warning, macroeconomic
+policy evaluation, and economic-security vulnerability monitoring to the
+current prototype, while labeling proposed work that is not yet implemented.
+Use the information buttons on summary figures and charts, or select a chart
+point, to open an explanation of the metric, period, and limitations.
+
+### Live research assistant
+
+The floating **Ask ATLAS** assistant sends a question to the configured
+Cloudflare Worker. The Worker searches the web with Tavily, summarizes results
+with OpenAI, and returns source titles and links. Source excerpts are treated
+as untrusted input, and the Worker limits query size and request rate. Verify
+the cited sources; do not submit personal, confidential, or classified
+information.
+
+To enable it:
+
+1. Deploy the Worker using [`wrangler.toml`](./wrangler.toml) and
+   [`worker/index.js`](./worker/index.js).
+2. In Cloudflare, add `TAVILY_API_KEY` and `OPENAI_API_KEY` as Worker secrets.
+   Never add these keys to React environment variables or commit them.
+3. Configure `ALLOWED_ORIGINS` to include the deployed website origin.
+4. In GitHub repository **Settings → Secrets and variables → Actions → Variables**,
+   add `ASSISTANT_API_URL` with the deployed endpoint ending in `/api/ask`.
+   The Pages build injects this public endpoint URL; it is not an API secret.
+5. To use the assistant locally, set
+   `REACT_APP_ASSISTANT_API_URL=https://<your-worker>/api/ask` in the ignored
+   `.env.development.local` file, then restart the development server.
+
+Deploy from the repository root with:
+
+```bash
+npx wrangler@latest login
+npx wrangler@latest secret put TAVILY_API_KEY
+npx wrangler@latest secret put OPENAI_API_KEY
+npx wrangler@latest deploy
+```
+
+The Worker rate-limits each client IP to 10 requests per minute. Configure
+provider billing and usage limits in Tavily and OpenAI as an additional
+spending safeguard.
 
 ### Methodology
 
@@ -155,7 +206,7 @@ not model confidence, calibration, or predictive performance.
 
 ### FX reference data
 
-The app requests rates from Frankfurter's v1 latest endpoint using USD as the
+The app requests rates from Frankfurter's v2 rates endpoint using USD as the
 base currency. It displays EUR, GBP, JPY, CHF, CAD, AUD, CNY, INR, BRL, and ZAR
 per USD. Frankfurter provides reference rates based on European Central Bank
 data. They are indicative rates, not transaction prices, and this prototype
@@ -204,7 +255,8 @@ statistical confidence or model performance.
   are not calibrated, back-tested, or independently validated.
 - Missing values are not imputed. Low coverage should constrain interpretation.
 - FX values are reference rates, not executable or real-time market quotes.
-- The app has no authentication or private backend. Do not enter sensitive,
+- The dashboard has no user accounts. The optional research assistant sends
+  questions to third-party search and AI services; do not enter sensitive,
   personal, confidential, or classified information.
 - Model-risk references, including Federal Reserve SR 11-7, are included as
   governance context; this prototype does not claim SR 11-7 compliance.
@@ -276,12 +328,16 @@ public/
 src/
   App.js                    Dashboard, API loading, scoring, and exports
   components/
-    About.js                Author, citation, contact, and project status
+    About.js                Author, research basis, citation, and project status
+    FigureExplanation.js    Accessible figure explanations and dialogs
     Methodology.js          Methodology, data dictionary, and PDF download
+    Predictions.js          Experimental trend-based risk projections
+    ResearchAgenda.js       NIW-aligned research program and prototype status
     TimeAnalysis.js         Reporting-horizon availability and annual charts
   config/
     geography.js            World Bank regions and country filtering
   utils/
+    fxHistory.js            Frankfurter v2 latest and historical FX helpers
     worldBank.js            World Bank fetch helper
     worldBank.test.js       Direct-fetch behavior tests
 .github/workflows/

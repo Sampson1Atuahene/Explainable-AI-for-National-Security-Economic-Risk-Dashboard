@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
+  BrainCircuit,
   Building2,
   ChevronDown,
   HelpCircle,
@@ -32,14 +33,17 @@ import toast, { Toaster } from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import * as XLSX from 'xlsx';
 import About from './components/About';
+import { FigureDialog, FigureExplanation } from './components/FigureExplanation';
 import Methodology from './components/Methodology';
 import Predictions from './components/Predictions';
+import ResearchAgenda from './components/ResearchAgenda';
+import ResearchAssistant from './components/ResearchAssistant';
 import TimeAnalysis from './components/TimeAnalysis';
 import { getCountryOptions, REGIONS } from './config/geography';
+import { fetchFxLatest } from './utils/fxHistory';
 import { fetchWorldBank } from './utils/worldBank';
 
 const API_BASE = 'https://api.worldbank.org/v2';
-const FX_API = 'https://api.frankfurter.dev/v1/latest?from=USD&to=EUR,GBP,JPY,CHF,CAD,AUD,CNY,INR,BRL,ZAR';
 const FX_CURRENCIES = [
   { code: 'EUR', name: 'Euro' },
   { code: 'GBP', name: 'British pound' },
@@ -244,7 +248,7 @@ function getRiskTone(score) {
 function App() {
   const [activePage, setActivePage] = useState(() => {
     const initialPage = window.location.hash.slice(1);
-    return ['predictions', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
+    return ['research', 'predictions', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
   });
   const [countries, setCountries] = useState([]);
   const [countryError, setCountryError] = useState('');
@@ -261,11 +265,12 @@ function App() {
   const [fxData, setFxData] = useState(null);
   const [fxError, setFxError] = useState('');
   const [fxLoading, setFxLoading] = useState(true);
+  const [figureExplanation, setFigureExplanation] = useState(null);
 
   useEffect(() => {
     const handleHashChange = () => {
       const page = window.location.hash.slice(1);
-      setActivePage(['predictions', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
+      setActivePage(['research', 'predictions', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -336,12 +341,7 @@ function App() {
       setFxLoading(true);
       setFxError('');
       try {
-        const response = await fetch(FX_API, { signal: controller.signal });
-        if (!response.ok) throw new Error(`FX reference request failed (${response.status})`);
-        const data = await response.json();
-        if (!data.date || !data.rates || FX_CURRENCIES.some(({ code }) => !Number.isFinite(data.rates[code]))) {
-          throw new Error('FX reference response was incomplete');
-        }
+        const data = await fetchFxLatest(controller.signal);
         if (!controller.signal.aborted) setFxData(data);
       } catch (error) {
         if (error.name !== 'AbortError' && !controller.signal.aborted) setFxError(error.message);
@@ -493,9 +493,21 @@ function App() {
     return flags;
   }, [indicatorData]);
 
+  const explainChartPoint = (point) => {
+    const value = Number(point?.value);
+    const year = point?.payload?.year;
+    if (!Number.isFinite(value) || !year) return;
+    const seriesName = point.name || point.dataKey;
+    setFigureExplanation({
+      title: `${seriesName} · ${year}`,
+      description: `The chart reports ${value.toFixed(1)}% for ${seriesName.toLowerCase()} in ${year}. This is a reported annual observation for ${geographyName}, not a real-time measure or causal estimate.`,
+    });
+  };
+
   return (
     <div className="app-shell">
       <Toaster position="top-right" />
+      <ResearchAssistant />
       <aside className="sidebar">
         <a className="brand" href="#overview" onClick={() => navigateToPage('overview')} aria-label="ATLAS systemic financial risk home">
           <span className="brand-mark"><Landmark size={20} /></span>
@@ -503,6 +515,7 @@ function App() {
         </a>
         <div className="sidebar-label">WORKSPACE</div>
         <button aria-current={activePage === 'overview' ? 'page' : undefined} className={`nav-link ${activePage === 'overview' ? 'active' : ''}`} onClick={() => navigateToPage('overview')} type="button"><Activity size={17} /> Financial risk</button>
+        <button aria-current={activePage === 'research' ? 'page' : undefined} className={`nav-link ${activePage === 'research' ? 'active' : ''}`} onClick={() => navigateToPage('research')} type="button"><BrainCircuit size={17} /> Research agenda</button>
         <button aria-current={activePage === 'predictions' ? 'page' : undefined} className={`nav-link ${activePage === 'predictions' ? 'active' : ''}`} onClick={() => navigateToPage('predictions')} type="button"><Sparkles size={17} /> Risk projections</button>
         <button aria-current={activePage === 'analysis' ? 'page' : undefined} className={`nav-link ${activePage === 'analysis' ? 'active' : ''}`} onClick={() => navigateToPage('analysis')} type="button"><TrendingUp size={17} /> Policy & market context</button>
         <button aria-current={activePage === 'methodology' ? 'page' : undefined} className={`nav-link ${activePage === 'methodology' ? 'active' : ''}`} onClick={() => navigateToPage('methodology')} type="button"><Shield size={17} /> Methodology</button>
@@ -530,6 +543,8 @@ function App() {
             <p className="eyebrow">DR. SAMPSON ATUAHENE · EXPLAINABLE AI RESEARCH PROTOTYPE</p>
             <h1>{activePage === 'predictions'
               ? 'Macro-financial risk projections'
+              : activePage === 'research'
+                ? 'Research agenda'
               : activePage === 'analysis'
                 ? 'Policy & market time horizons'
                 : activePage === 'methodology'
@@ -539,6 +554,8 @@ function App() {
                     : 'U.S. economic & financial resilience'}</h1>
             <p className="page-subtitle">{activePage === 'predictions'
               ? 'Transparent trend extrapolation for systemic-risk indicators supporting Dr. Atuahene’s proposed early-warning research.'
+              : activePage === 'research'
+                ? 'The research program, its national relevance, and the distinction between current prototype and future work.'
               : activePage === 'analysis'
                 ? 'Explore available reporting horizons without mistaking annual observations for live signals.'
                 : activePage === 'methodology'
@@ -550,7 +567,7 @@ function App() {
           <div className="updated-label"><Clock3 size={15} />{lastRefreshed ? `Retrieved ${lastRefreshed.toLocaleTimeString()}` : 'Connecting to source'}</div>
         </section>
 
-        {activePage !== 'about' && (
+        {activePage !== 'about' && activePage !== 'research' && (
           <>
         <section className="filter-bar" aria-label="Geography filters">
           <div className="filter-intro"><Globe2 size={18} /><div><strong>Geographic lens</strong><small>Drill from a World Bank region to a country.</small></div></div>
@@ -626,25 +643,25 @@ function App() {
           <>
         <section className="summary-grid" aria-label="Risk summary">
           <article className={`signal-card ${signal.score === null ? '' : getRiskTone(signal.score)}`}>
-            <div className="card-topline"><span>MACRO-FINANCIAL SCREENING SIGNAL</span><ShieldCheck size={18} /></div>
+            <div className="card-topline"><span>MACRO-FINANCIAL SCREENING SIGNAL</span><FigureExplanation title="Screening signal" label="Explain screening signal">A transparent heuristic score from 0 to 10. Indicator risk transforms are multiplied by configured weights; weights for missing values are excluded and the remainder is rescaled. This is not a probability of crisis or a validated predictive model.</FigureExplanation></div>
             <div className="signal-number">{loading && !coverage ? 'Loading' : signal.score === null ? 'N/A' : signal.score.toFixed(1)}<small>{signal.score === null ? '' : '/ 10'}</small></div>
             <div className="signal-foot">{signal.score === null ? 'Insufficient indicator coverage' : `${getRiskTone(signal.score).toUpperCase()} · transparent weighted index`}</div>
             <div className="signal-progress"><span style={{ width: `${signal.score === null ? 0 : signal.score * 10}%` }} /></div>
           </article>
           <article className="summary-card">
-            <div className="card-topline">DATA COVERAGE <HelpCircle size={16} /></div>
+            <div className="card-topline"><span>DATA COVERAGE</span><FigureExplanation title="Data coverage" label="Explain data coverage">The count of configured indicators with a latest non-null observation. Coverage measures source availability only; it is not statistical confidence or predictive performance.</FigureExplanation></div>
             <div className="summary-value">{coverage}<small> / {INDICATORS.length}</small></div>
             <div className="summary-foot">Indicators with a latest observation</div>
             <div className="mini-caption">Coverage varies by region and reporting period.</div>
           </article>
           <article className="summary-card">
-            <div className="card-topline">LATEST GDP GROWTH <TrendingUp size={16} /></div>
+            <div className="card-topline"><span>LATEST GDP GROWTH</span><FigureExplanation title="GDP growth" label="Explain GDP growth">Annual real GDP growth from the World Bank. The displayed value is the latest available reporting period, which may lag current conditions.</FigureExplanation></div>
             <div className="summary-value">{formatValue(availableIndicators.find((indicator) => indicator.key === 'gdpGrowth'), availableIndicators.find((indicator) => indicator.key === 'gdpGrowth')?.latest?.value)} </div>
             <div className="summary-foot">Annual real GDP · {availableIndicators.find((indicator) => indicator.key === 'gdpGrowth')?.latest?.year || 'no observation'}</div>
             <div className="mini-caption">World Bank national accounts series.</div>
           </article>
           <article className="summary-card">
-            <div className="card-topline">LATEST BANK NPL RATIO <Building2 size={16} /></div>
+            <div className="card-topline"><span>LATEST BANK NPL RATIO</span><FigureExplanation title="Bank NPL ratio" label="Explain bank NPL ratio">Nonperforming loans as a share of gross loans, reported as a country-level annual indicator. It does not describe any individual bank or portfolio.</FigureExplanation></div>
             <div className="summary-value">{formatValue(availableIndicators.find((indicator) => indicator.key === 'npl'), availableIndicators.find((indicator) => indicator.key === 'npl')?.latest?.value)}</div>
             <div className="summary-foot">Nonperforming loans · {availableIndicators.find((indicator) => indicator.key === 'npl')?.latest?.year || 'no observation'}</div>
             <div className="mini-caption">Latest reported country-level series.</div>
@@ -655,12 +672,17 @@ function App() {
           <section className="panel chart-panel" id="indicators">
             <div className="panel-heading">
               <div><p className="eyebrow">HISTORICAL SERIES</p><h2>Macro & banking indicators</h2></div>
+              <FigureExplanation title="Macro & banking indicators" label="Explain macro and banking chart">Each line shows reported annual observations for GDP growth, inflation, and nonperforming loans. Click a chart point to inspect its reported value and year. Series can have different underlying reporting periods and are not interpolated.</FigureExplanation>
               <label className="compact-select"><span className="sr-only">Chart history</span><select value={historyYears} onChange={(event) => setHistoryYears(Number(event.target.value))}><option value={5}>5 years</option><option value={10}>10 years</option><option value={15}>15 years</option></select><ChevronDown size={14} /></label>
             </div>
             {chartData.length ? (
               <div className="chart-area">
                 <ResponsiveContainer width="100%" height={270}>
-                  <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                  <AreaChart
+                    data={chartData}
+                    margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
+                    onClick={(chartState) => explainChartPoint(chartState?.activePayload?.[0])}
+                  >
                     <defs>
                       <linearGradient id="gdpFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2784ef" stopOpacity={0.2} /><stop offset="95%" stopColor="#2784ef" stopOpacity={0} /></linearGradient>
                       <linearGradient id="inflationFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f29e4c" stopOpacity={0.14} /><stop offset="95%" stopColor="#f29e4c" stopOpacity={0} /></linearGradient>
@@ -669,9 +691,9 @@ function App() {
                     <XAxis dataKey="year" tick={{ fill: '#8290a4', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: '#8290a4', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip formatter={(value, name) => [`${Number(value).toFixed(1)}%`, name]} contentStyle={{ borderRadius: 8, border: '1px solid #e8edf4', boxShadow: '0 8px 24px #172a4614' }} />
-                    <Area type="monotone" dataKey="gdpGrowth" name="GDP growth" stroke="#2784ef" strokeWidth={2.2} fill="url(#gdpFill)" connectNulls />
-                    <Area type="monotone" dataKey="inflation" name="Inflation" stroke="#f29e4c" strokeWidth={2} fill="url(#inflationFill)" connectNulls />
-                    <Area type="monotone" dataKey="npl" name="Bank NPLs" stroke="#8a6be8" strokeWidth={2} fill="transparent" connectNulls />
+                    <Area activeDot={{ r: 5 }} type="monotone" dataKey="gdpGrowth" name="GDP growth" stroke="#2784ef" strokeWidth={2.2} fill="url(#gdpFill)" connectNulls />
+                    <Area activeDot={{ r: 5 }} type="monotone" dataKey="inflation" name="Inflation" stroke="#f29e4c" strokeWidth={2} fill="url(#inflationFill)" connectNulls />
+                    <Area activeDot={{ r: 5 }} type="monotone" dataKey="npl" name="Bank NPLs" stroke="#8a6be8" strokeWidth={2} fill="transparent" connectNulls />
                   </AreaChart>
                 </ResponsiveContainer>
                 <div className="chart-legend"><span><i className="legend-blue" /> GDP growth</span><span><i className="legend-orange" /> Inflation</span><span><i className="legend-violet" /> Bank NPLs</span><span className="legend-unit">Annual %</span></div>
@@ -815,6 +837,7 @@ function App() {
             indicatorData={availableIndicators}
           />
         )}
+        {activePage === 'research' && <ResearchAgenda />}
         {activePage === 'methodology' && (
           <Methodology
             geography={geographyName}
@@ -826,6 +849,11 @@ function App() {
         )}
         {activePage === 'about' && <About />}
       </main>
+      {figureExplanation && (
+        <FigureDialog title={figureExplanation.title} onClose={() => setFigureExplanation(null)}>
+          <p>{figureExplanation.description}</p>
+        </FigureDialog>
+      )}
     </div>
   );
 }
