@@ -68,14 +68,6 @@ describe('TimeAnalysis horizon tabs', () => {
       expect(getTab(name).getAttribute('aria-selected')).toBe('true');
       expect(panel.textContent).toContain(expected);
     }
-
-    await act(async () => getTab('Hourly').click());
-    expect(getTab('Hourly').getAttribute('aria-selected')).toBe('true');
-    expect(panel.textContent).toContain('No hourly FX, market, payments, or event source is connected');
-
-    await act(async () => getTab('Per minute').click());
-    expect(getTab('Per minute').getAttribute('aria-selected')).toBe('true');
-    expect(panel.textContent).toContain('No per-minute FX, market, payments, or event stream is connected');
   });
 
   it('supports arrow-key navigation between horizon tabs', async () => {

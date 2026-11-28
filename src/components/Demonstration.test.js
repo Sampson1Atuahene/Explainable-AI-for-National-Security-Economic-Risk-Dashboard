@@ -25,7 +25,6 @@ describe('Demonstration guide', () => {
     await act(async () => {
       root.render(
         <Demonstration
-          assistantConfigured={false}
           coverage={7}
           fxData={{ date: '2026-11-27' }}
           fxError=""
@@ -39,13 +38,6 @@ describe('Demonstration guide', () => {
 
     expect(container.textContent).toContain('7 / 10 available');
     expect(container.textContent).toContain('Available · 2026-11-27');
-    expect(container.textContent).toContain('live web search is not yet configured');
-
-    await act(async () => {
-      [...container.querySelectorAll('button')]
-        .find((button) => button.textContent.includes('Open risk projections'))
-        .click();
-    });
-    expect(onNavigate).toHaveBeenCalledWith('predictions');
+    expect(container.textContent).not.toContain('Ask ATLAS');
   });
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { BookOpen, Code2, Mail, UserRound } from 'lucide-react';
 
-const REPOSITORY_URL = 'https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard';
+const REPOSITORY_URL = 'https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience';
 const CHANGELOG_URL = `${REPOSITORY_URL}/blob/main/CHANGELOG.md`;
 
 function About() {
@@ -30,28 +30,30 @@ function About() {
           <p>ATLAS organizes the research program around three connected areas: interpretable early-warning research for systemic financial stress; evidence-based evaluation of macroeconomic policy impacts; and exploratory monitoring of financial-network and supply-chain vulnerabilities.</p>
           <p>Dr. Atuahene’s prior work in banking governance, capital adequacy, macroeconomic time series, and quantitative organizational analysis provides the methodological foundation. The <a href="#research">Research agenda</a> explains which capabilities are demonstrated and which remain future research.</p>
           <ul className="about-research-list">
-            <li><strong>Banking stability:</strong> corporate governance, banking stability, and capital adequacy research.</li>
-            <li><strong>Macroeconomic systems:</strong> time-series analysis of military expenditure and economic growth.</li>
-            <li><strong>Applied decision analysis:</strong> quantitative work across energy, healthcare service quality, and organizational performance.</li>
+            <li>Atuahene, S. A., Yusheng, K., Bentum-Micah, G., &amp; Aboagye, A. K. (2021). Impact of capital adequacy on banks' performance: Considering the Basel international regulatory framework for banks. <em>Etikonomi</em>, 20(1), 45–54. <a href="https://doi.org/10.15408/etk.v20i1.15590" rel="noreferrer" target="_blank">https://doi.org/10.15408/etk.v20i1.15590</a></li>
+            <li>Li, K., Kong, Y., Atuahene, S. A., Bentum-Micah, G., &amp; Agyapong, M. K. (2020). Corporate governance and banking stability: The case of universal banks in Ghana. <em>International Journal of Economics &amp; Business Administration</em>, 8(Special Issue 1), 325–352. <a href="https://doi.org/10.35808/ijeba/559" rel="noreferrer" target="_blank">https://doi.org/10.35808/ijeba/559</a></li>
+            <li>Atuahene, S. A., &amp; Xusheng, Q. (2024). A multidimensional analysis of corporate governance mechanisms and their impact on sustainable economic development: A case study of Ghana's financial sector. <em>Heliyon</em>, 10(3), e24673. <a href="https://doi.org/10.1016/j.heliyon.2024.e24673" rel="noreferrer" target="_blank">https://doi.org/10.1016/j.heliyon.2024.e24673</a></li>
+            <li>Atuahene, S. A., Yusheng, K., Bentum-Micah, G., Garti, E., &amp; Baah, A. (2020). Military expenditure and economic growth in China. <em>International Journal of Finance, Insurance and Risk Management</em>, 10(2), 3–16. <a href="https://doi.org/10.35808/ijfirm/211" rel="noreferrer" target="_blank">https://doi.org/10.35808/ijfirm/211</a></li>
+            <li>Atuahene, S. A., &amp; Sheng, Q. X. (2023). Powering Ghana's future: Unraveling the dynamics of electricity generation and the path to sustainable energy. <em>Environmental Sciences Europe</em>, 35, Article 25. <a href="https://doi.org/10.1186/s12302-023-00732-5" rel="noreferrer" target="_blank">https://doi.org/10.1186/s12302-023-00732-5</a></li>
           </ul>
         </article>
 
         <article className="panel about-card">
           <div className="methodology-icon"><Code2 size={18} /></div>
           <p className="eyebrow">VERSION &amp; CITATION</p>
-          <h3>Version 1.0.0 · pre-release</h3>
-          <p>ATLAS is a public research prototype. Confirm the release date and archive a DOI before using a formal versioned citation:</p>
-          <blockquote>Atuahene, S. (n.d.). <em>ATLAS: Explainable AI for U.S. Economic Resilience</em> (pre-release). GitHub. DOI pending.</blockquote>
+          <h3>Version 1.0.0</h3>
+          <p>ATLAS is a public research prototype.</p>
+          <blockquote>Atuahene, S. A. (2026). <em>ATLAS: Explainable AI for U.S. Economic Resilience</em> (Version 1.0.0) [Computer software]. GitHub. <a href={REPOSITORY_URL} rel="noreferrer" target="_blank">{REPOSITORY_URL}</a></blockquote>
           <p><a href={REPOSITORY_URL} rel="noreferrer" target="_blank">View source code on GitHub</a></p>
           <p><a href={CHANGELOG_URL} rel="noreferrer" target="_blank">View project changelog</a></p>
-          <p>No open-source license has been selected yet. Reuse permissions are therefore not granted by this page.</p>
+          <p>Released under the MIT License.</p>
         </article>
       </div>
 
       <article className="panel about-card">
         <p className="eyebrow">CHANGELOG</p>
-        <h3>Version 1.0.0 · pre-release</h3>
-        <p>Research dashboard for explainable systemic-risk analysis, macroeconomic policy context, and experimental public-data trend projections. Public release date is pending; this build is not a validated U.S. bank early-warning model.</p>
+        <h3>Version 1.0.0</h3>
+        <p>Research dashboard for explainable systemic-risk analysis and macroeconomic policy context. This build is not a validated U.S. bank early-warning model.</p>
       </article>
     </section>
   );

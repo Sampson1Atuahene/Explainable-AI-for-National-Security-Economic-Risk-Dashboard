@@ -36,9 +36,7 @@ import About from './components/About';
 import Demonstration from './components/Demonstration';
 import { FigureDialog, FigureExplanation } from './components/FigureExplanation';
 import Methodology from './components/Methodology';
-import Predictions from './components/Predictions';
 import ResearchAgenda from './components/ResearchAgenda';
-import ResearchAssistant from './components/ResearchAssistant';
 import TimeAnalysis from './components/TimeAnalysis';
 import { getCountryOptions, REGIONS } from './config/geography';
 import { fetchFxLatest } from './utils/fxHistory';
@@ -72,14 +70,12 @@ const INDICATORS = [
   },
   {
     key: 'capitalAdequacy',
-    name: 'Capital adequacy',
+    name: 'Capital to assets',
     code: 'FB.BNK.CAPA.ZS',
     unit: '%',
     decimals: 1,
     category: 'Banking',
-    description: 'Regulatory capital to risk-weighted assets',
-    risk: (value) => clamp((15 - value) * 0.7),
-    weight: 0.1,
+    description: 'Bank capital to total assets',
   },
   {
     key: 'privateCredit',
@@ -249,7 +245,7 @@ function getRiskTone(score) {
 function App() {
   const [activePage, setActivePage] = useState(() => {
     const initialPage = window.location.hash.slice(1);
-    return ['demo', 'research', 'predictions', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
+    return ['demo', 'research', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
   });
   const [countries, setCountries] = useState([]);
   const [countryError, setCountryError] = useState('');
@@ -271,7 +267,7 @@ function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const page = window.location.hash.slice(1);
-      setActivePage(['demo', 'research', 'predictions', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
+      setActivePage(['demo', 'research', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -489,7 +485,6 @@ function App() {
     if (getValue('gdpGrowth') <= 0) flags.push({ level: 'high', title: 'Growth contraction', detail: 'GDP growth is at or below zero; review borrower and sector concentration.' });
     if (getValue('inflation') >= 7) flags.push({ level: 'medium', title: 'Elevated inflation', detail: 'Reassess pricing, real income assumptions and local-currency exposures.' });
     if (getValue('npl') >= 8) flags.push({ level: 'high', title: 'Asset-quality watch', detail: 'Reported NPL ratio is elevated; review portfolio migration and provisioning.' });
-    if (getValue('capitalAdequacy') > 0 && getValue('capitalAdequacy') < 12) flags.push({ level: 'high', title: 'Capital buffer watch', detail: 'Reported capital adequacy is below 12%; validate against local requirements.' });
     if (getValue('currentAccount') <= -5) flags.push({ level: 'medium', title: 'External funding watch', detail: 'Current-account deficit may increase external funding and FX sensitivity.' });
     return flags;
   }, [indicatorData]);
@@ -508,7 +503,6 @@ function App() {
   return (
     <div className="app-shell">
       <Toaster position="top-right" />
-      <ResearchAssistant />
       <aside className="sidebar">
         <a className="brand" href="#overview" onClick={() => navigateToPage('overview')} aria-label="ATLAS systemic financial risk home">
           <span className="brand-mark"><Landmark size={20} /></span>
@@ -516,9 +510,8 @@ function App() {
         </a>
         <div className="sidebar-label">WORKSPACE</div>
         <button aria-current={activePage === 'overview' ? 'page' : undefined} className={`nav-link ${activePage === 'overview' ? 'active' : ''}`} onClick={() => navigateToPage('overview')} type="button"><Activity size={17} /> Financial risk</button>
-        <button aria-current={activePage === 'demo' ? 'page' : undefined} className={`nav-link ${activePage === 'demo' ? 'active' : ''}`} onClick={() => navigateToPage('demo')} type="button"><Clock3 size={17} /> Demo guide</button>
+        <button aria-current={activePage === 'demo' ? 'page' : undefined} className={`nav-link ${activePage === 'demo' ? 'active' : ''}`} onClick={() => navigateToPage('demo')} type="button"><Clock3 size={17} /> Project walkthrough</button>
         <button aria-current={activePage === 'research' ? 'page' : undefined} className={`nav-link ${activePage === 'research' ? 'active' : ''}`} onClick={() => navigateToPage('research')} type="button"><BrainCircuit size={17} /> Research agenda</button>
-        <button aria-current={activePage === 'predictions' ? 'page' : undefined} className={`nav-link ${activePage === 'predictions' ? 'active' : ''}`} onClick={() => navigateToPage('predictions')} type="button"><Sparkles size={17} /> Risk projections</button>
         <button aria-current={activePage === 'analysis' ? 'page' : undefined} className={`nav-link ${activePage === 'analysis' ? 'active' : ''}`} onClick={() => navigateToPage('analysis')} type="button"><TrendingUp size={17} /> Policy & market context</button>
         <button aria-current={activePage === 'methodology' ? 'page' : undefined} className={`nav-link ${activePage === 'methodology' ? 'active' : ''}`} onClick={() => navigateToPage('methodology')} type="button"><Shield size={17} /> Methodology</button>
         <button aria-current={activePage === 'about' ? 'page' : undefined} className={`nav-link ${activePage === 'about' ? 'active' : ''}`} onClick={() => navigateToPage('about')} type="button"><Building2 size={17} /> About</button>
@@ -543,10 +536,8 @@ function App() {
         <section className="page-heading">
           <div>
             <p className="eyebrow">DR. SAMPSON ATUAHENE · EXPLAINABLE AI RESEARCH PROTOTYPE</p>
-            <h1>{activePage === 'predictions'
-              ? 'Macro-financial risk projections'
-              : activePage === 'demo'
-                ? 'Project demonstration guide'
+            <h1>{activePage === 'demo'
+                ? 'Project walkthrough'
               : activePage === 'research'
                 ? 'Research agenda'
               : activePage === 'analysis'
@@ -556,10 +547,8 @@ function App() {
                   : activePage === 'about'
                     ? 'About this project'
                     : 'U.S. economic & financial resilience'}</h1>
-            <p className="page-subtitle">{activePage === 'predictions'
-              ? 'Transparent trend extrapolation for systemic-risk indicators supporting Dr. Atuahene’s proposed early-warning research.'
-              : activePage === 'demo'
-                ? 'A four-minute walkthrough for officers and other project reviewers.'
+            <p className="page-subtitle">{activePage === 'demo'
+                ? 'A four-minute walkthrough for researchers, analysts and other reviewers.'
               : activePage === 'research'
                 ? 'The research program, its national relevance, and the distinction between current prototype and future work.'
               : activePage === 'analysis'
@@ -754,6 +743,7 @@ function App() {
             </table>
           </div>
           <div className="table-footnote">Values are the latest non-null annual observation returned for each series; reporting periods can differ. The World Bank does not provide comparable state/province values for all indicators.</div>
+          <div className="table-footnote">Bank capital to total assets (World Bank series FB.BNK.CAPA.ZS) is an unweighted leverage-type ratio. It is not the Basel regulatory capital to risk-weighted assets ratio, and it should not be compared with risk-based capital requirements.</div>
         </section>
 
         <section className="panel fx-panel">
@@ -815,13 +805,6 @@ function App() {
           </section>
         </div>
 
-        <section className="panel scenario-panel">
-          <div className="panel-heading">
-            <div><p className="eyebrow">MACROECONOMIC POLICY SUPPORT · EXPERIMENTAL</p><h2>Transparent risk projections</h2></div>
-          </div>
-          <p>The Predictions page provides transparent linear-trend projections for 1, 3, and 5 years using available annual public-source observations. It does not include calibrated uncertainty bands, FRED/ALFRED forecasts, or Federal Reserve benchmark-based policy scenarios.</p>
-        </section>
-
         <footer className="app-footer">
           <span><Landmark size={14} /> ATLAS SYSTEMIC FINANCIAL RISK PROTOTYPE</span>
           <span>Public-source decision support · Not investment advice or a regulatory assessment</span>
@@ -837,16 +820,9 @@ function App() {
             locationName={geographyName}
           />
         )}
-        {activePage === 'predictions' && (
-          <Predictions
-            geographyName={geographyName}
-            indicatorData={availableIndicators}
-          />
-        )}
         {activePage === 'research' && <ResearchAgenda />}
         {activePage === 'demo' && (
           <Demonstration
-            assistantConfigured={Boolean(process.env.REACT_APP_ASSISTANT_API_URL)}
             coverage={coverage}
             fxData={fxData}
             fxError={fxError}

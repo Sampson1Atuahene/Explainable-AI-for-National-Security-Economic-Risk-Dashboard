@@ -18,8 +18,6 @@ const HORIZONS = [
   { id: 'monthly', label: 'Monthly', detail: 'Monthly FX reference' },
   { id: 'weekly', label: 'Weekly', detail: 'Weekly FX reference' },
   { id: 'daily', label: 'Daily', detail: 'Daily FX reference' },
-  { id: 'hourly', label: 'Hourly', detail: 'Not connected' },
-  { id: 'per-minute', label: 'Per minute', detail: 'Not connected' },
 ];
 
 const CURRENCIES = [
@@ -46,10 +44,6 @@ function getAvailability(horizon, observations, historyLoading, historyError, fx
       ? 'The latest reference snapshot is available, but historical FX observations are not currently available.'
       : 'Historical and latest FX reference rates are unavailable.';
   }
-  if (horizon === 'hourly') {
-    return 'No hourly FX, market, payments, or event source is connected. Hourly values are not estimated from daily observations.';
-  }
-  return 'No per-minute FX, market, payments, or event stream is connected. Live observations are not simulated.';
 }
 
 function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName }) {
@@ -256,10 +250,6 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
             <span>FX reference history</span>
             <strong>{historyLoading ? 'Loading' : historyError ? 'Unavailable' : `${fxHistory.length} daily observations`}</strong>
           </div>
-          <div className="resolution-row">
-            <span>Hourly / minute streams</span>
-            <strong>Not connected</strong>
-          </div>
           <p className="source-disclaimer">Sources: World Bank Open Data and Frankfurter / ECB reference rates. Publication cadence and reporting periods vary; neither feed provides a real-time market or security-event stream.</p>
         </section>
       </div>
@@ -304,7 +294,7 @@ function TimeAnalysis({ chartData, indicatorData, fxData, fxError, locationName 
             </div>
           </div>
         ) : <div className="empty-chart">Annual history will appear when source observations are available.</div>}
-        <div className="table-footnote">The chart shows reported annual observations only. It is structural context and does not imply monthly, weekly, daily, hourly or per-minute coverage.</div>
+        <div className="table-footnote">The chart shows reported annual observations only. It is structural context and does not imply monthly, weekly or daily coverage.</div>
       </section>
       {figureExplanation && (
         <FigureDialog title={figureExplanation.title} onClose={() => setFigureExplanation(null)}>

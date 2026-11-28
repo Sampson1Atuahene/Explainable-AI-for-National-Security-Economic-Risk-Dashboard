@@ -9,12 +9,12 @@ bank early-warning model**.
 
 | Project information | |
 | --- | --- |
-| Status | Public prototype · pre-release |
+| Status | Public prototype · Version 1.0.0 |
 | Default geography | United States |
 | Main data | World Bank Indicators API; Frankfurter / ECB daily FX reference |
-| Interface | Demo guide, Financial risk, Research agenda, Risk projections, Policy & market context, Methodology, About |
-| Deployment | [GitHub Pages](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/) |
-| Source | [GitHub repository](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard) |
+| Interface | Project walkthrough, Financial risk, Research agenda, Policy & market context, Methodology, About |
+| Deployment | [GitHub Pages](https://sampson1atuahene.github.io/ATLAS-Explainable-AI-Economic-Resilience/) |
+| Source | [GitHub repository](https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience) |
 
 ## What the app currently does
 
@@ -27,7 +27,6 @@ bank early-warning model**.
 - Shows the contribution of scored inputs to that index. These are
   **rule-based index contributions**, not SHAP values or causal explanations.
 - Displays a daily USD exchange-rate reference snapshot for ten currencies.
-- Provides trend-based 1-, 3-, and 5-year indicator projections and a renormalized projected screening signal.
 - Exports the indicator data to Excel and a dated PDF screening brief.
 - Includes indicator series codes, periods, units, category, and geography in
   the Excel export; the PDF includes author, generation date, source, coverage,
@@ -39,8 +38,6 @@ bank early-warning model**.
 - Provides on-demand explanations for key figures and chart points.
 - Includes a four-minute reviewer walkthrough with current data-source status
   and clear prototype limitations.
-- Includes an optional live research assistant that searches the web and
-  summarizes results with source links through a separately deployed Worker.
 - Shows unavailable observations as “No data” rather than imputing a value.
 
 World Bank and Frankfurter requests are made directly by the browser. The
@@ -59,7 +56,7 @@ loads, on the user's refresh action, and periodically while it is open.
 The overview combines the selected geography's indicator coverage, weighted
 screening signal, data sources, banking/macro indicator table, historical
 series, and an explanation of the largest weighted contributions. The table
-puts banking measures first: nonperforming loans, capital adequacy, private
+puts banking measures first: nonperforming loans, capital to assets, private
 credit, and lending rates.
 
 The overview chart plots annual GDP growth, inflation, and bank NPL
@@ -86,24 +83,9 @@ rates. A currency selector changes the series shown in the chart. The daily
 view also includes the current latest-reference snapshot.
 
 The separate macroeconomic chart shows annual World Bank series; it does not
-convert them into monthly observations. Hourly and per-minute tabs remain
-selectable and show an explicit no-feed state because no intraday FX, market,
-payments, or event provider is connected. Daily observations are not
-downsampled into intraday data.
-
-### Predictions
-
-The Predictions page extrapolates recent annual observations with a transparent
-least-squares linear trend. It supports 1-, 3-, and 5-year horizons and applies
-the same heuristic risk transforms and available-weight renormalization used by
-the current screening index. A trend-fit R-squared value is shown per indicator
-as a descriptive diagnostic, not calibrated forecast uncertainty.
-
-The projection is an experimental trend extrapolation, not a trained or
-validated predictive model. Missing observations are not imputed, and short or
-volatile series can produce unreliable values. The page must not be interpreted
-as a probability of crisis, institution solvency prediction, credit rating,
-investment recommendation, or regulatory result.
+convert them into monthly observations. The interface provides monthly, weekly,
+and daily FX reference horizons; it does not provide hourly or per-minute
+market streams. Daily observations are not downsampled into intraday data.
 
 ### Research agenda and figure explanations
 
@@ -113,48 +95,12 @@ current prototype, while labeling proposed work that is not yet implemented.
 Use the information buttons on summary figures and charts, or select a chart
 point, to open an explanation of the metric, period, and limitations.
 
-### Demo guide
+### Project walkthrough
 
-The Demo guide provides a short reviewer walkthrough, current source status,
+The Project walkthrough provides a short reviewer walkthrough, current source status,
 and a suggested description that distinguishes implemented capabilities from
 future research. It is designed to help present the prototype accurately; it
 does not create sample or simulated observations.
-
-### Live research assistant
-
-The floating **Ask ATLAS** assistant sends a question to the configured
-Cloudflare Worker. The Worker searches the web with Tavily, summarizes results
-with OpenAI, and returns source titles and links. Source excerpts are treated
-as untrusted input, and the Worker limits query size and request rate. Verify
-the cited sources; do not submit personal, confidential, or classified
-information.
-
-To enable it:
-
-1. Deploy the Worker using [`wrangler.toml`](./wrangler.toml) and
-   [`worker/index.js`](./worker/index.js).
-2. In Cloudflare, add `TAVILY_API_KEY` and `OPENAI_API_KEY` as Worker secrets.
-   Never add these keys to React environment variables or commit them.
-3. Configure `ALLOWED_ORIGINS` to include the deployed website origin.
-4. In GitHub repository **Settings → Secrets and variables → Actions → Variables**,
-   add `ASSISTANT_API_URL` with the deployed endpoint ending in `/api/ask`.
-   The Pages build injects this public endpoint URL; it is not an API secret.
-5. To use the assistant locally, set
-   `REACT_APP_ASSISTANT_API_URL=https://<your-worker>/api/ask` in the ignored
-   `.env.development.local` file, then restart the development server.
-
-Deploy from the repository root with:
-
-```bash
-npx wrangler@latest login
-npx wrangler@latest secret put TAVILY_API_KEY
-npx wrangler@latest secret put OPENAI_API_KEY
-npx wrangler@latest deploy
-```
-
-The Worker rate-limits each client IP to 10 requests per minute. Configure
-provider billing and usage limits in Tavily and OpenAI as an additional
-spending safeguard.
 
 ### Methodology
 
@@ -167,8 +113,8 @@ documentation.
 ### About
 
 The About page provides author information and contact details, a feedback /
-request-access email link, the current pre-release citation, and project
-changelog link. Paper links, DOI, release date, and an open-source license
+request-access email link, the Version 1.0.0 citation, and project
+changelog link. Paper links, release date, and the MIT open-source license
 remain pending confirmation.
 
 ## Data dictionary
@@ -183,7 +129,7 @@ period or fill missing years.
 | Display name | World Bank series | Unit | Score transform (bounded 0–10) | Weight |
 | --- | --- | --- | --- | ---: |
 | Bank NPLs | `FB.AST.NPER.ZS` | % of gross loans | `clamp(value)` | 20% |
-| Capital adequacy | `FB.BNK.CAPA.ZS` | % of risk-weighted assets | `clamp((15 - value) × 0.7)` | 10% |
+| Capital to assets | `FB.BNK.CAPA.ZS` | % of total assets | Context only; not scored | — |
 | Private credit | `FS.AST.PRVT.GD.ZS` | % of GDP | Context only; not scored | — |
 | Lending rate | `FR.INR.LEND` | % | Context only; not scored | — |
 | GDP growth | `NY.GDP.MKTP.KD.ZG` | % annual real growth | `clamp((2 - value) × 1.5)` | 19% |
@@ -281,8 +227,8 @@ statistical confidence or model performance.
 ### Install and start
 
 ```bash
-git clone https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard.git
-cd Explainable-AI-for-National-Security-Economic-Risk-Dashboard
+git clone https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience.git
+cd ATLAS-Explainable-AI-Economic-Resilience
 npm ci
 npm start
 ```
@@ -322,8 +268,8 @@ The GitHub Actions workflow at `.github/workflows/pages.yml` runs on pushes to
 `main` and on manual dispatch. It installs the locked npm dependencies, builds
 the React app, and deploys the `build/` directory to GitHub Pages.
 
-- [Open the deployed app](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/)
-- [View deployment workflow runs](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/actions/workflows/pages.yml)
+- [Open the deployed app](https://sampson1atuahene.github.io/ATLAS-Explainable-AI-Economic-Resilience/)
+- [View deployment workflow runs](https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience/actions/workflows/pages.yml)
 
 After changing repository settings or its name, verify the Pages URL in the
 repository's **Settings → Pages** and update these links if GitHub does not
@@ -341,7 +287,6 @@ src/
     Demonstration.js        Reviewer walkthrough and source-status checklist
     FigureExplanation.js    Accessible figure explanations and dialogs
     Methodology.js          Methodology, data dictionary, and PDF download
-    Predictions.js          Experimental trend-based risk projections
     ResearchAgenda.js       NIW-aligned research program and prototype status
     TimeAnalysis.js         Reporting-horizon availability and annual charts
   config/
@@ -352,7 +297,7 @@ src/
     worldBank.test.js       Direct-fetch behavior tests
 .github/workflows/
   pages.yml                 Static build and GitHub Pages deployment
-CHANGELOG.md                Release notes and pre-release status
+CHANGELOG.md                Release notes
 README.md                   Project overview and usage documentation
 ```
 
@@ -374,19 +319,16 @@ For feedback or an access request, email
 The link opens the user's email client; it is not a hosted form and does not
 send usage analytics.
 
-No collaborators are named because permission to list them has not been
-confirmed. Research paper citations and public links are pending.
+No collaborators are listed unless permission to identify them has been confirmed.
 
 ## Version, citation, and license
 
-**Version 1.0.0 · pre-release.** A public release date and DOI have not been
-assigned. The suggested citation, pending a dated archival release, is:
+**Version 1.0.0.** The release citation is:
 
-> Atuahene, S. (n.d.). *ATLAS: Explainable AI for Systemic Financial Risk*
-> (v1.0.0, pre-release). GitHub. DOI pending.
+> Atuahene, S. A. (2026). *ATLAS: Explainable AI for U.S. Economic Resilience*
+> (Version 1.0.0) [Computer software]. GitHub.
+> https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience
 
-No open-source license has been selected or added. Until a license is provided,
-do not assume that this repository grants permission to reuse, modify, or
-redistribute its code.
+Released under the MIT License.
 
-See [CHANGELOG.md](./CHANGELOG.md) for the current pre-release notes.
+See [CHANGELOG.md](./CHANGELOG.md) for the release notes.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (pre-release)
+## 1.0.0
 
 Release date pending. This initial version is a public-source macro-financial
 screening prototype, not a validated U.S. bank early-warning model.
