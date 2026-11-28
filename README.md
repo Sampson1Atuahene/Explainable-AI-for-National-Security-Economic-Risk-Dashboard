@@ -26,6 +26,7 @@ early-warning model**.
 - Shows the contribution of scored inputs to that index. These are
   **rule-based index contributions**, not SHAP values or causal explanations.
 - Displays a daily USD exchange-rate reference snapshot for ten currencies.
+- Provides trend-based 1-, 3-, and 5-year indicator projections and a renormalized projected screening signal.
 - Exports the indicator data to Excel and a dated PDF screening brief.
 - Includes indicator series codes, periods, units, category, and geography in
   the Excel export; the PDF includes author, generation date, source, coverage,
@@ -79,6 +80,20 @@ convert them into monthly observations. Hourly and per-minute tabs remain
 selectable and show an explicit no-feed state because no intraday FX, market,
 payments, or event provider is connected. Daily observations are not
 downsampled into intraday data.
+
+### Predictions
+
+The Predictions page extrapolates recent annual observations with a transparent
+least-squares linear trend. It supports 1-, 3-, and 5-year horizons and applies
+the same heuristic risk transforms and available-weight renormalization used by
+the current screening index. A trend-fit R-squared value is shown per indicator
+as a descriptive diagnostic, not calibrated forecast uncertainty.
+
+The projection is an experimental trend extrapolation, not a trained or
+validated predictive model. Missing observations are not imputed, and short or
+volatile series can produce unreliable values. The page must not be interpreted
+as a probability of crisis, institution solvency prediction, credit rating,
+investment recommendation, or regulatory result.
 
 ### Methodology
 
@@ -165,8 +180,9 @@ The following are planned research work, not existing capabilities:
   back-test.
 - SHAP attribution, explanation-stability testing, AUC, lead-time, or
   false-alert evaluation.
-- FRED / ALFRED data, VAR or machine-learning macroeconomic forecasts,
-  uncertainty bands, or Federal Reserve benchmark-based policy scenarios.
+- FRED / ALFRED data, VAR or calibrated machine-learning macroeconomic
+  forecasts, uncertainty bands, or Federal Reserve benchmark-based policy
+  scenarios.
 - Research-paper links, DOI archival record, confirmed collaborators, or
   third-party visitor analytics.
 

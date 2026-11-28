@@ -33,6 +33,7 @@ import jsPDF from 'jspdf';
 import * as XLSX from 'xlsx';
 import About from './components/About';
 import Methodology from './components/Methodology';
+import Predictions from './components/Predictions';
 import TimeAnalysis from './components/TimeAnalysis';
 import { getCountryOptions, REGIONS } from './config/geography';
 import { fetchWorldBank } from './utils/worldBank';
@@ -243,7 +244,7 @@ function getRiskTone(score) {
 function App() {
   const [activePage, setActivePage] = useState(() => {
     const initialPage = window.location.hash.slice(1);
-    return ['analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
+    return ['predictions', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
   });
   const [countries, setCountries] = useState([]);
   const [countryError, setCountryError] = useState('');
@@ -264,7 +265,7 @@ function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const page = window.location.hash.slice(1);
-      setActivePage(['analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
+      setActivePage(['predictions', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -502,6 +503,7 @@ function App() {
         </a>
         <div className="sidebar-label">WORKSPACE</div>
         <button aria-current={activePage === 'overview' ? 'page' : undefined} className={`nav-link ${activePage === 'overview' ? 'active' : ''}`} onClick={() => navigateToPage('overview')} type="button"><Activity size={17} /> Risk overview</button>
+        <button aria-current={activePage === 'predictions' ? 'page' : undefined} className={`nav-link ${activePage === 'predictions' ? 'active' : ''}`} onClick={() => navigateToPage('predictions')} type="button"><Sparkles size={17} /> Predictions</button>
         <button aria-current={activePage === 'analysis' ? 'page' : undefined} className={`nav-link ${activePage === 'analysis' ? 'active' : ''}`} onClick={() => navigateToPage('analysis')} type="button"><TrendingUp size={17} /> Time analysis</button>
         <button aria-current={activePage === 'methodology' ? 'page' : undefined} className={`nav-link ${activePage === 'methodology' ? 'active' : ''}`} onClick={() => navigateToPage('methodology')} type="button"><Shield size={17} /> Methodology</button>
         <button aria-current={activePage === 'about' ? 'page' : undefined} className={`nav-link ${activePage === 'about' ? 'active' : ''}`} onClick={() => navigateToPage('about')} type="button"><Building2 size={17} /> About</button>
@@ -526,20 +528,24 @@ function App() {
         <section className="page-heading">
           <div>
             <p className="eyebrow">U.S. MACRO-FINANCIAL SCREENING PROTOTYPE</p>
-            <h1>{activePage === 'analysis'
-              ? 'Time horizon analysis'
-              : activePage === 'methodology'
-                ? 'Methodology & governance'
-                : activePage === 'about'
-                  ? 'About this project'
-                  : 'U.S. systemic financial risk'}</h1>
-            <p className="page-subtitle">{activePage === 'analysis'
-              ? 'Explore available reporting horizons without mistaking annual observations for live signals.'
-              : activePage === 'methodology'
-                ? 'Review data lineage, screening rules, limitations and responsible-use controls.'
-                : activePage === 'about'
-                  ? 'Author, research context, citation, and project status.'
-                  : 'Explainable AI for systemic financial risk, macroeconomic policy and financial stability in the U.S. This public-source screen is the first step toward the proposed bank early-warning model.'}</p>
+            <h1>{activePage === 'predictions'
+              ? 'Predictive screening'
+              : activePage === 'analysis'
+                ? 'Time horizon analysis'
+                : activePage === 'methodology'
+                  ? 'Methodology & governance'
+                  : activePage === 'about'
+                    ? 'About this project'
+                    : 'U.S. systemic financial risk'}</h1>
+            <p className="page-subtitle">{activePage === 'predictions'
+              ? 'Trend-based projections of the public-source macro-financial indicators.'
+              : activePage === 'analysis'
+                ? 'Explore available reporting horizons without mistaking annual observations for live signals.'
+                : activePage === 'methodology'
+                  ? 'Review data lineage, screening rules, limitations and responsible-use controls.'
+                  : activePage === 'about'
+                    ? 'Author, research context, citation, and project status.'
+                    : 'Explainable AI for systemic financial risk, macroeconomic policy and financial stability in the U.S. This public-source screen is the first step toward the proposed bank early-warning model.'}</p>
           </div>
           <div className="updated-label"><Clock3 size={15} />{lastRefreshed ? `Retrieved ${lastRefreshed.toLocaleTimeString()}` : 'Connecting to source'}</div>
         </section>
@@ -783,9 +789,9 @@ function App() {
 
         <section className="panel scenario-panel">
           <div className="panel-heading">
-            <div><p className="eyebrow">POLICY SCENARIOS · PLANNED</p><h2>Forecast module not implemented</h2></div>
+            <div><p className="eyebrow">TREND PROJECTIONS · EXPERIMENTAL</p><h2>Forecast module available</h2></div>
           </div>
-          <p>The prototype does not yet include FRED/ALFRED forecasts, uncertainty bands, or policy scenarios based on published Federal Reserve stress-test benchmarks. No fixed adjustments or scenario forecasts are shown as results.</p>
+          <p>The Predictions page provides transparent linear-trend projections for 1, 3, and 5 years using available annual public-source observations. It does not include calibrated uncertainty bands, FRED/ALFRED forecasts, or Federal Reserve benchmark-based policy scenarios.</p>
         </section>
 
         <footer className="app-footer">
@@ -801,6 +807,12 @@ function App() {
             fxError={fxError}
             indicatorData={availableIndicators}
             locationName={geographyName}
+          />
+        )}
+        {activePage === 'predictions' && (
+          <Predictions
+            geographyName={geographyName}
+            indicatorData={availableIndicators}
           />
         )}
         {activePage === 'methodology' && (
