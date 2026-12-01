@@ -8,6 +8,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "test:worker": "node --test worker/index.test.mjs",
     "eject": "react-scripts eject"
   },
   "dependencies": {

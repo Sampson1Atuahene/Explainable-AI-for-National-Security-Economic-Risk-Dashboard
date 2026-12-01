@@ -49,6 +49,12 @@ information to the assistant: submitted questions are sent to Tavily and
 OpenAI for search and summarization. Data requests are refreshed when the app
 loads, on the user's refresh action, and periodically while it is open.
 
+The Worker also provides a demo-only portfolio API backed by Cloudflare D1.
+Its seeded exposures are synthetic examples, not institution or customer data.
+The API is public and has no user accounts or tenant isolation; do not upload
+real or confidential data. Demo analysis thresholds are supplied per request,
+and the shared audit feed stores only those rules and alert counts.
+
 ## Pages and user interface
 
 ### Risk overview
@@ -232,6 +238,32 @@ cd ATLAS-Explainable-AI-Economic-Resilience
 npm ci
 npm start
 ```
+
+### Run the demo backend locally
+
+The backend runs in the Cloudflare Worker; its D1 database is separate from
+the React development server. Install Wrangler, create a D1 database, replace
+the all-zero `database_id` in `wrangler.toml` with its ID, then apply the
+seed migration and start the Worker:
+
+```bash
+npm install --save-dev wrangler
+npx wrangler d1 create atlas-demo
+npx wrangler d1 migrations apply atlas-demo --local
+npx wrangler dev
+```
+
+The demo API endpoints are:
+
+- `GET /api/demo/portfolio` — synthetic exposure examples and default thresholds.
+- `POST /api/demo/analyze` — evaluate thresholds; send JSON such as
+  `{"thresholds":[{"metric":"riskScore","minimum":70}]}`.
+- `GET /api/demo/audit` — latest 20 shared demo analyses.
+
+Only `riskScore` (0-100) and `exposureUsd` (0-2,000,000,000) thresholds are
+accepted. Analysis is rate-limited and audit history is capped at 500 entries.
+These endpoints demonstrate backend behavior; authentication, tenant isolation,
+and confidential-data handling are intentionally not implemented.
 
 The React development server opens the application at
 [http://localhost:3000](http://localhost:3000). No `.env` file or API key is
