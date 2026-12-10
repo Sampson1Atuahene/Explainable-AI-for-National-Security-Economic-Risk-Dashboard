@@ -1,7 +1,7 @@
 {
   "name": "explainable-ai-systemic-financial-risk-prototype",
   "version": "1.0.0",
-  "homepage": "https://Sampson1Atuahene.github.io/ATLAS-Explainable-AI-Economic-Resilience",
+  "homepage": ".",
   "description": "A public macro-financial screening prototype for systemic financial risk, macroeconomic policy, and U.S. financial stability",
   "main": "src/index.js",
   "scripts": {
