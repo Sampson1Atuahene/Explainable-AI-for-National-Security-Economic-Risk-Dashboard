@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 
 import numpy as np
 import pandas as pd
@@ -57,14 +58,26 @@ def load_live(start_year, log):
     panel = pd.concat(frames, ignore_index=True)
     failures = sources.fetch_failures()
     log(f"FDIC failures: {len(failures)} records")
-    fred = {}
-    for sid in [c["id"] for c in stress.COMPONENTS + stress.CONTEXT] + [f"{s}UR" for s in STATES]:
+    fred = load_fred([c["id"] for c in stress.COMPONENTS + stress.CONTEXT] + [f"{s}UR" for s in STATES], log)
+    return panel, failures, fred
+
+
+def load_fred(series_ids, log, max_consecutive_failures=3, budget_seconds=900):
+    """Download FRED series; stop early if the service is unreachable or too slow."""
+    fred, failures_in_row, start = {}, 0, time.time()
+    for sid in series_ids:
+        if failures_in_row >= max_consecutive_failures or time.time() - start > budget_seconds:
+            log(f"  FRED unavailable or too slow; skipping remaining series from {sid}")
+            break
         try:
             fred[sid] = sources.fetch_fred(sid)
+            failures_in_row = 0
+            log(f"  FRED {sid}: {len(fred[sid])} observations")
         except Exception as exc:  # keep going without that series
+            failures_in_row += 1
             log(f"  FRED {sid} skipped: {exc}")
     log(f"FRED series loaded: {len(fred)}")
-    return panel, failures, fred
+    return fred
 
 
 # ----------------------------------------------------------- synthetic data --
@@ -209,11 +222,7 @@ def main():
             panel, failures, fred = load_live(args.start_year, log)
         except Exception as exc:
             log(f"[FAILED] FDIC download: {exc!r}")
-            for sid in [c["id"] for c in stress.COMPONENTS + stress.CONTEXT]:
-                try:
-                    fred[sid] = sources.fetch_fred(sid)
-                except Exception as fexc:
-                    log(f"  FRED {sid} skipped: {fexc}")
+            fred = load_fred([c["id"] for c in stress.COMPONENTS + stress.CONTEXT], log)
 
     def do_stress():
         stress_out = stress.build_stress(fred)
