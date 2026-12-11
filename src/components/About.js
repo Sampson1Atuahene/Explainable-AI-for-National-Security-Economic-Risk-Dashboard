@@ -14,7 +14,7 @@ function About() {
           <h2>Dr. Sampson Atuahene</h2>
           <p className="about-role">Researcher in management science, explainable AI, and financial stability</p>
           <p className="about-bio">Dr. Sampson Agyapong Atuahene holds a Ph.D. in Management Science and Engineering from Jiangsu University. His research experience spans quantitative econometric modeling, time-series and longitudinal analysis, corporate governance, banking stability, macroeconomic systems, and healthcare service research. His work as a bank branch manager informs his interest in decision-support tools whose signals can be traced to evidence and interpreted by people.</p>
-          <p className="about-bio">His proposed U.S. research endeavor is to develop and apply explainable AI methods alongside advanced machine-learning models to detect systemic financial risks, evaluate macroeconomic policy impacts, and strengthen transparent, data-driven decision-making for financial stability and economic resilience.</p>
+          <p className="about-bio">His research focuses on developing and applying explainable AI methods alongside advanced machine-learning models to detect systemic financial risks, evaluate macroeconomic policy impacts, and strengthen transparent, data-driven decision-making for financial stability and economic resilience in the United States.</p>
           <div className="about-contact-links">
             <a className="about-contact" href="mailto:samxin8@gmail.com"><Mail size={15} /> samxin8@gmail.com</a>
             <a className="about-contact" href="mailto:samxin8@gmail.com?subject=ATLAS%20feedback%20or%20request%20access">Feedback / request access</a>
