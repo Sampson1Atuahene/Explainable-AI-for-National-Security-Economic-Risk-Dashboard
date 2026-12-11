@@ -8,6 +8,9 @@
   failures, model validation), cites the source and date of every answer,
   and says so when a question is outside that data. It uses no external AI
   service or API key.
+- FISI answers questions outside the ATLAS data with a short Wikipedia
+  summary, in a box labelled "From Wikipedia · not ATLAS data" with a link to
+  the article and the CC BY-SA 4.0 licence.
 
 ## 2.0.0 — December 11, 2026
 
