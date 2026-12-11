@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -7,11 +7,14 @@ import {
   BrainCircuit,
   Building2,
   ChevronDown,
+  Database,
+  Gauge,
   HelpCircle,
   Clock3,
   Download,
   Globe2,
   Landmark,
+  Map as MapIcon,
   MapPin,
   RefreshCw,
   Search,
@@ -30,17 +33,36 @@ import {
   YAxis,
 } from 'recharts';
 import toast, { Toaster } from 'react-hot-toast';
-import jsPDF from 'jspdf';
-import * as XLSX from 'xlsx';
 import About from './components/About';
 import Demonstration from './components/Demonstration';
 import { FigureDialog, FigureExplanation } from './components/FigureExplanation';
 import Methodology from './components/Methodology';
 import ResearchAgenda from './components/ResearchAgenda';
 import TimeAnalysis from './components/TimeAnalysis';
+import { explainIndex } from './utils/explain';
 import { getCountryOptions, REGIONS } from './config/geography';
 import { fetchFxLatest } from './utils/fxHistory';
 import { fetchWorldBank } from './utils/worldBank';
+
+const StressMonitor = lazy(() => import('./pages/StressMonitor'));
+const BankWarning = lazy(() => import('./pages/BankWarning'));
+const StateView = lazy(() => import('./pages/StateView'));
+const DataAccess = lazy(() => import('./pages/DataAccess'));
+
+const PAGE_META = {
+  overview: ['U.S. economic & financial resilience', 'Explainable AI, macroeconomic policy evaluation and transparent monitoring of systemic financial risk for U.S. economic resilience.'],
+  stress: ['U.S. financial stress monitor', 'A transparent composite of Federal Reserve and BLS indicators, with the exact contribution of each one.'],
+  banks: ['Bank early-warning model', 'Explainable machine-learning screen of every FDIC-insured bank, validated on failures it never saw.'],
+  states: ['State view', 'Where banking and labor-market pressure is concentrated across the 50 states and D.C.'],
+  data: ['Open data & citation', 'Download the data behind every chart, reuse it in your own work, and cite the project.'],
+  demo: ['Project walkthrough', 'A four-minute walkthrough for researchers, analysts and other reviewers.'],
+  research: ['Research agenda', 'The research program and the distinction between current prototype and future work.'],
+  analysis: ['Policy & market time horizons', 'Explore available reporting horizons without mistaking annual observations for live signals.'],
+  methodology: ['Methodology & governance', 'Review data lineage, screening rules, limitations and responsible-use controls.'],
+  about: ['About this project', 'Author, research context, citation, and project status.'],
+};
+const DATA_PAGES = ['stress', 'banks', 'states', 'data'];
+const PAGES = Object.keys(PAGE_META);
 
 const API_BASE = 'https://api.worldbank.org/v2';
 const FX_CURRENCIES = [
@@ -201,29 +223,17 @@ async function fetchIndicator(indicator, locationCode, signal) {
 }
 
 function getScreeningSignal(indicators) {
-  const scored = indicators
+  const inputs = indicators
     .filter((indicator) => indicator.latest && indicator.risk && indicator.weight)
     .map((indicator) => ({
-      ...indicator,
-      riskValue: indicator.risk(indicator.latest.value),
-    }));
-
-  const availableWeight = scored.reduce((sum, indicator) => sum + indicator.weight, 0);
-  if (!availableWeight) return { score: null, drivers: [], coverage: 0 };
-
-  const score =
-    scored.reduce((sum, indicator) => sum + indicator.riskValue * indicator.weight, 0) /
-    availableWeight;
-  const drivers = scored
-    .map((indicator) => ({
       name: indicator.name,
-      score: indicator.riskValue,
-      contribution: (indicator.riskValue * indicator.weight) / availableWeight,
+      score: indicator.risk(indicator.latest.value),
+      weight: indicator.weight,
       year: indicator.latest.year,
-    }))
-    .sort((left, right) => right.contribution - left.contribution);
-
-  return { score, drivers, coverage: scored.length };
+      valueLabel: formatValue(indicator, indicator.latest.value),
+    }));
+  const explanation = explainIndex(inputs);
+  return { ...explanation, coverage: explanation.drivers.length };
 }
 
 function formatValue(indicator, value) {
@@ -245,7 +255,7 @@ function getRiskTone(score) {
 function App() {
   const [activePage, setActivePage] = useState(() => {
     const initialPage = window.location.hash.slice(1);
-    return ['demo', 'research', 'analysis', 'methodology', 'about'].includes(initialPage) ? initialPage : 'overview';
+    return PAGES.includes(initialPage) ? initialPage : 'overview';
   });
   const [countries, setCountries] = useState([]);
   const [countryError, setCountryError] = useState('');
@@ -267,7 +277,7 @@ function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const page = window.location.hash.slice(1);
-      setActivePage(['demo', 'research', 'analysis', 'methodology', 'about'].includes(page) ? page : 'overview');
+      setActivePage(PAGES.includes(page) ? page : 'overview');
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -276,6 +286,7 @@ function App() {
   const navigateToPage = (page) => {
     setActivePage(page);
     if (window.location.hash !== `#${page}`) window.location.hash = page;
+    window.scrollTo({ top: 0 });
   };
 
   const selectedCountry = countries.find((country) => country.code === countryCode);
@@ -428,22 +439,24 @@ function App() {
     'Geographic scope': geographyName,
   })), [availableIndicators, geographyName]);
 
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
     if (!coverage) {
       toast.error('There is no indicator data to export.');
       return;
     }
+    const XLSX = await import('xlsx');
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(exportRows), 'Indicators');
     XLSX.writeFile(workbook, `risk-brief-${locationCode}-${new Date().toISOString().slice(0, 10)}.xlsx`);
     toast.success('Indicator brief exported.');
   };
 
-  const exportToPDF = () => {
+  const exportToPDF = async () => {
     if (!coverage) {
       toast.error('There is no indicator data to export.');
       return;
     }
+    const { jsPDF } = await import('jspdf');
     const document = new jsPDF();
     document.setProperties({
       title: 'ATLAS Economic Resilience Screening Brief',
@@ -508,13 +521,26 @@ function App() {
           <span className="brand-mark"><Landmark size={20} /></span>
           <span><strong>ATLAS</strong><small>ECONOMIC RISK INTELLIGENCE</small></span>
         </a>
-        <div className="sidebar-label">WORKSPACE</div>
-        <button aria-current={activePage === 'overview' ? 'page' : undefined} className={`nav-link ${activePage === 'overview' ? 'active' : ''}`} onClick={() => navigateToPage('overview')} type="button"><Activity size={17} /> Financial risk</button>
-        <button aria-current={activePage === 'demo' ? 'page' : undefined} className={`nav-link ${activePage === 'demo' ? 'active' : ''}`} onClick={() => navigateToPage('demo')} type="button"><Clock3 size={17} /> Project walkthrough</button>
-        <button aria-current={activePage === 'research' ? 'page' : undefined} className={`nav-link ${activePage === 'research' ? 'active' : ''}`} onClick={() => navigateToPage('research')} type="button"><BrainCircuit size={17} /> Research agenda</button>
-        <button aria-current={activePage === 'analysis' ? 'page' : undefined} className={`nav-link ${activePage === 'analysis' ? 'active' : ''}`} onClick={() => navigateToPage('analysis')} type="button"><TrendingUp size={17} /> Policy & market context</button>
-        <button aria-current={activePage === 'methodology' ? 'page' : undefined} className={`nav-link ${activePage === 'methodology' ? 'active' : ''}`} onClick={() => navigateToPage('methodology')} type="button"><Shield size={17} /> Methodology</button>
-        <button aria-current={activePage === 'about' ? 'page' : undefined} className={`nav-link ${activePage === 'about' ? 'active' : ''}`} onClick={() => navigateToPage('about')} type="button"><Building2 size={17} /> About</button>
+        <div className="sidebar-label">U.S. FINANCIAL STABILITY</div>
+        {[
+          ['stress', Gauge, 'Stress monitor'],
+          ['banks', Landmark, 'Bank early warning'],
+          ['states', MapIcon, 'State view'],
+          ['overview', Activity, 'Macro screen'],
+        ].map(([id, Icon, label]) => (
+          <button key={id} aria-current={activePage === id ? 'page' : undefined} className={`nav-link ${activePage === id ? 'active' : ''}`} onClick={() => navigateToPage(id)} type="button"><Icon size={17} /> {label}</button>
+        ))}
+        <div className="sidebar-label sidebar-label-gap">RESEARCH</div>
+        {[
+          ['analysis', TrendingUp, 'Policy & market context'],
+          ['methodology', Shield, 'Methodology'],
+          ['data', Database, 'Open data & citation'],
+          ['research', BrainCircuit, 'Research agenda'],
+          ['demo', Clock3, 'Project walkthrough'],
+          ['about', Building2, 'About'],
+        ].map(([id, Icon, label]) => (
+          <button key={id} aria-current={activePage === id ? 'page' : undefined} className={`nav-link ${activePage === id ? 'active' : ''}`} onClick={() => navigateToPage(id)} type="button"><Icon size={17} /> {label}</button>
+        ))}
         <div className="sidebar-bottom">
           <div className="source-status"><span className="status-dot" /> Public data sources</div>
           <p>Transparent decision support for financial stability and economic-resilience research. Not a credit rating or regulatory determination.</p>
@@ -523,7 +549,13 @@ function App() {
 
       <main className="main-content" id="overview">
         <header className="topbar">
-          <div className="breadcrumb"><span>Risk intelligence</span><span className="crumb-separator">/</span><strong>{geographyName}</strong></div>
+          <div className="breadcrumb"><span>Risk intelligence</span><span className="crumb-separator">/</span><strong>{DATA_PAGES.includes(activePage) ? 'United States' : geographyName}</strong></div>
+          {DATA_PAGES.includes(activePage) ? (
+            <div className="topbar-actions">
+              <div className="live-badge"><span className="status-dot" /> FDIC · FEDERAL RESERVE · BLS</div>
+              <button className="button button-outline" onClick={() => navigateToPage('data')} type="button"><Download size={15} /> Data</button>
+            </div>
+          ) : (
           <div className="topbar-actions">
             <div className={`live-badge ${loadError ? 'unavailable' : ''}`}><span className="status-dot" /> {sourceStatus}</div>
             <button className="button button-outline" onClick={exportToExcel}><Download size={15} /> Export</button>
@@ -531,38 +563,19 @@ function App() {
               <RefreshCw size={15} className={loading ? 'spinning' : ''} /> {loading ? 'Updating' : 'Refresh'}
             </button>
           </div>
+          )}
         </header>
 
         <section className="page-heading">
           <div>
             <p className="eyebrow">DR. SAMPSON ATUAHENE · EXPLAINABLE AI RESEARCH PROTOTYPE</p>
-            <h1>{activePage === 'demo'
-                ? 'Project walkthrough'
-              : activePage === 'research'
-                ? 'Research agenda'
-              : activePage === 'analysis'
-                ? 'Policy & market time horizons'
-                : activePage === 'methodology'
-                  ? 'Methodology & governance'
-                  : activePage === 'about'
-                    ? 'About this project'
-                    : 'U.S. economic & financial resilience'}</h1>
-            <p className="page-subtitle">{activePage === 'demo'
-                ? 'A four-minute walkthrough for researchers, analysts and other reviewers.'
-              : activePage === 'research'
-                ? 'The research program, its national relevance, and the distinction between current prototype and future work.'
-              : activePage === 'analysis'
-                ? 'Explore available reporting horizons without mistaking annual observations for live signals.'
-                : activePage === 'methodology'
-                  ? 'Review data lineage, screening rules, limitations and responsible-use controls.'
-                  : activePage === 'about'
-                    ? 'Author, research context, citation, and project status.'
-                    : 'Explainable AI, macroeconomic policy evaluation and transparent monitoring of systemic financial risk for U.S. economic resilience.'}</p>
+            <h1>{PAGE_META[activePage][0]}</h1>
+            <p className="page-subtitle">{PAGE_META[activePage][1]}</p>
           </div>
-          <div className="updated-label"><Clock3 size={15} />{lastRefreshed ? `Retrieved ${lastRefreshed.toLocaleTimeString()}` : 'Connecting to source'}</div>
+          {!DATA_PAGES.includes(activePage) && <div className="updated-label"><Clock3 size={15} />{lastRefreshed ? `Retrieved ${lastRefreshed.toLocaleTimeString()}` : 'Connecting to source'}</div>}
         </section>
 
-        {activePage !== 'about' && activePage !== 'research' && activePage !== 'demo' && (
+        {['overview', 'analysis', 'methodology'].includes(activePage) && (
           <>
         <section className="filter-bar" aria-label="Geography filters">
           <div className="filter-intro"><Globe2 size={18} /><div><strong>Geographic lens</strong><small>Drill from a World Bank region to a country.</small></div></div>
@@ -613,6 +626,15 @@ function App() {
         )}
 
         {activePage === 'overview' && (
+          <nav className="atl-callout" aria-label="U.S. financial stability tools">
+            <span className="eyebrow">U.S. FINANCIAL STABILITY TOOLS</span>
+            <button type="button" onClick={() => navigateToPage('stress')}><Gauge size={15} /> Stress monitor</button>
+            <button type="button" onClick={() => navigateToPage('banks')}><Landmark size={15} /> Bank early warning</button>
+            <button type="button" onClick={() => navigateToPage('states')}><MapIcon size={15} /> State view</button>
+            <button type="button" onClick={() => navigateToPage('data')}><Database size={15} /> Open data</button>
+          </nav>
+        )}
+        {activePage === 'overview' && (
           <section className="executive-brief" aria-label="Executive assessment">
             <div className="executive-icon"><ShieldCheck size={20} /></div>
             <div className="executive-copy">
@@ -627,7 +649,7 @@ function App() {
           </section>
         )}
 
-        {loadError && <div className="error-banner"><AlertTriangle size={17} />{loadError}<button onClick={() => setRefreshCount((count) => count + 1)}>Retry</button></div>}
+        {loadError && !DATA_PAGES.includes(activePage) && <div className="error-banner"><AlertTriangle size={17} />{loadError}<button onClick={() => setRefreshCount((count) => count + 1)}>Retry</button></div>}
         {!!failedIndicators.length && !loadError && (
           <div className="partial-banner">
             <HelpCircle size={16} /> {failedIndicators.length} indicator source{failedIndicators.length > 1 ? 's' : ''} could not be reached. Available values are shown; unavailable observations are not imputed.
@@ -701,14 +723,16 @@ function App() {
               <div><p className="eyebrow">EXPLAINABLE ANALYTICS</p><h2>What is driving the signal?</h2></div>
               <span className="xai-chip"><Sparkles size={13} /> XAI</span>
             </div>
-            <p className="panel-description">Weighted contribution to the screening index. Higher contribution means greater influence—not causation.</p>
+            <p className="panel-description">Each input's share of the screening index, and how the index would change without it. Higher contribution means greater influence on the index, not causation.</p>
+            {signal.summary && <p className="xai-summary">{signal.summary}</p>}
             {signal.drivers.length ? (
               <div className="driver-list">
                 {signal.drivers.slice(0, 5).map((driver) => (
                   <div className="driver-row" key={driver.name}>
-                    <div className="driver-label"><span>{driver.name}</span><strong>{driver.contribution.toFixed(1)} pts</strong></div>
-                    <div className="driver-track"><span style={{ width: `${Math.min(100, driver.contribution * 10)}%` }} /></div>
-                    <div className="driver-meta">Input score {driver.score.toFixed(1)} / 10 · observation {driver.year}</div>
+                    <div className="driver-label"><span>{driver.name}</span><strong>{driver.contribution.toFixed(1)} pts · {driver.share.toFixed(0)}%</strong></div>
+                    <div className="driver-track"><span style={{ width: `${Math.min(100, driver.share)}%` }} /></div>
+                    <div className="driver-meta">Input score {driver.score.toFixed(1)} / 10 · observation {driver.year}{driver.withoutScore !== null && <> · without it: <strong>{driver.withoutScore.toFixed(1)}</strong></>}</div>
+                    <p className="driver-note">{driver.note}</p>
                   </div>
                 ))}
               </div>
@@ -842,6 +866,14 @@ function App() {
           />
         )}
         {activePage === 'about' && <About />}
+        {DATA_PAGES.includes(activePage) && (
+          <Suspense fallback={<div className="atl-status">Loading…</div>}>
+            {activePage === 'stress' && <StressMonitor />}
+            {activePage === 'banks' && <BankWarning />}
+            {activePage === 'states' && <StateView />}
+            {activePage === 'data' && <DataAccess />}
+          </Suspense>
+        )}
       </main>
       {figureExplanation && (
         <FigureDialog title={figureExplanation.title} onClose={() => setFigureExplanation(null)}>
