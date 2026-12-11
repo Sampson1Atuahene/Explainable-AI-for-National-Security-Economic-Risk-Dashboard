@@ -132,7 +132,7 @@ def build_states(latest_scored, failures, fred):
     abbr_by_name = {v.upper(): k for k, v in STATES.items()}
     latest_scored = latest_scored.assign(ABBR=latest_scored["STATE"].astype(str).str.upper().map(abbr_by_name))
     top_decile = latest_scored["score"].quantile(0.9)
-    fails = failures.copy()
+    fails = failures[failures["RESTYPE"].fillna("FAILURE").str.upper() == "FAILURE"]  # exclude assistance deals
     fails = fails[fails["FAILDATE"] >= pd.Timestamp("2008-01-01")]
     for abbr, name in STATES.items():
         banks = latest_scored[latest_scored["ABBR"] == abbr]
