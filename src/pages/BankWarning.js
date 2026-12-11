@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ExternalLink, Search } from 'lucide-react';
 import { COLORS, DataStatus, fmt, useAtlasData, useIsNarrow } from '../utils/useAtlasData';
@@ -71,6 +71,14 @@ export default function BankWarning() {
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(null);
   const narrow = useIsNarrow();
+  const detailRef = useRef(null);
+
+  useEffect(() => {
+    // On one-column layouts the explanation sits below the table: bring it into view.
+    if (selected !== null && window.matchMedia?.('(max-width: 1150px)').matches) {
+      detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [selected]);
 
   const meta = metaState.data;
   const rows = banksState.data?.rows;
@@ -155,7 +163,7 @@ export default function BankWarning() {
               <button type="button" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Next</button>
             </div>
           </div>
-          <div>
+          <div ref={detailRef}>
             {active
               ? <BankDetail bank={active} features={features} asOf={meta.as_of_report_date} />
               : <div className="atl-empty">Select a bank to see its score and the financial ratios that explain it.</div>}
