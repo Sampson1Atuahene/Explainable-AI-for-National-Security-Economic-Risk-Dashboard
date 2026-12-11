@@ -39,8 +39,10 @@ FEATURES = [
     ("cre_to_equity", "Commercial real-estate loans", "% of equity", "Nonfarm nonresidential, multifamily and construction loans"),
     ("loans_to_deposits", "Loans to deposits", "%", "Net loans to total deposits"),
     ("asset_growth", "Asset growth, 1 year", "%", "Change in total assets over four quarters"),
-    ("log_assets", "Bank size", "log10 $", "Total assets (log scale)"),
 ]
+# Bank size is deliberately not a model input: with few large failures in the
+# sample, a size feature makes the model flag the largest banks by extrapolation
+# rather than by balance-sheet condition. Size is still shown for context.
 FEATURE_KEYS = [f[0] for f in FEATURES]
 PARAMS = dict(n_estimators=350, max_depth=4, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
               min_child_weight=5, reg_lambda=2.0, objective="binary:logistic", eval_metric="aucpr",
