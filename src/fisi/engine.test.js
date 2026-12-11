@@ -70,8 +70,11 @@ describe('FISI answer engine', () => {
     expect(ask('what is a z-score')).toMatch(/^Z-score:/);
   });
 
-  test('declines questions outside its data', () => {
-    expect(ask('what is the weather')).toMatch(/only from the ATLAS data/);
+  test('hands questions outside its data to Wikipedia', () => {
+    const a = respond(sample, 'What is the FDIC?');
+    expect(a.web).toBe('What is the FDIC?');
+    expect(text(a)).toMatch(/isn't covered by the ATLAS data/);
+    expect(respond(sample, 'Tell me about Georgia').web).toBeUndefined();
   });
 
   test('says so when a data file is missing instead of guessing', () => {

@@ -98,6 +98,7 @@ function help() {
       '**Bank failures**: by year, the largest, or the most recent',
       '**The model**: how it works and how it was validated',
       '**Terms** such as TreeSHAP, z-score, ROC AUC or uninsured deposits',
+      '**Anything else**: a short Wikipedia summary, clearly marked as outside the ATLAS data',
     ] },
   ], [], SUGGESTIONS.slice(0, 4));
 }
@@ -458,9 +459,13 @@ export function respond(d, rawQuestion) {
     return answer([{ type: 'p', text: 'I couldn\'t find that bank among FDIC-insured banks. Try its full legal name as it appears on FDIC BankFind, or its FDIC certificate number.' }],
       [{ label: 'Bank early warning', href: '#banks' }], ['Show the highest-risk banks in Texas']);
   }
-  return answer([
-    { type: 'p', text: 'I answer questions only from the ATLAS data: U.S. financial stress, FDIC-insured banks, states, bank failures and how the models work. I couldn\'t match your question to one of those. Try one of these:' },
-  ], [], SUGGESTIONS.slice(0, 4));
+  // Not in the ATLAS data: the chat panel adds a labelled Wikipedia summary.
+  return {
+    ...answer([
+      { type: 'p', text: 'That isn\'t covered by the ATLAS data, so here is a short summary from Wikipedia instead.' },
+    ], [], SUGGESTIONS.slice(0, 2)),
+    web: question,
+  };
 }
 
 export const FISI_FILES = { stress: 'stress.json', model: 'bank_model.json', banks: 'banks_latest.json', states: 'states.json', failures: 'failures.json' };
