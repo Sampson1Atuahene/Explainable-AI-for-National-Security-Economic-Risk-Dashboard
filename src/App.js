@@ -15,6 +15,7 @@ import {
   Globe2,
   Landmark,
   Map as MapIcon,
+  MessageCircle,
   MapPin,
   RefreshCw,
   Search,
@@ -37,6 +38,7 @@ import About from './components/About';
 import Demonstration from './components/Demonstration';
 import { FigureDialog, FigureExplanation } from './components/FigureExplanation';
 import Methodology from './components/Methodology';
+import FisiChat, { OPEN_FISI_EVENT } from './components/FisiChat';
 import ResearchAgenda from './components/ResearchAgenda';
 import TimeAnalysis from './components/TimeAnalysis';
 import { explainIndex } from './utils/explain';
@@ -530,6 +532,7 @@ function App() {
         ].map(([id, Icon, label]) => (
           <button key={id} aria-current={activePage === id ? 'page' : undefined} className={`nav-link ${activePage === id ? 'active' : ''}`} onClick={() => navigateToPage(id)} type="button"><Icon size={17} /> {label}</button>
         ))}
+        <button className="nav-link nav-link-fisi" onClick={() => window.dispatchEvent(new Event(OPEN_FISI_EVENT))} type="button"><MessageCircle size={17} /> Ask FISI</button>
         <div className="sidebar-label sidebar-label-gap">RESEARCH</div>
         {[
           ['analysis', TrendingUp, 'Policy & market context'],
@@ -875,6 +878,7 @@ function App() {
           </Suspense>
         )}
       </main>
+      <FisiChat />
       {figureExplanation && (
         <FigureDialog title={figureExplanation.title} onClose={() => setFigureExplanation(null)}>
           <p>{figureExplanation.description}</p>
