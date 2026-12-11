@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0
+## 2.0.0 — December 11, 2026
 
 - Add the U.S. financial stress monitor: eight Federal Reserve and BLS series,
   standardized and averaged, with exact per-indicator attribution and a
@@ -14,9 +14,9 @@
 - Add MODEL_CARD.md and CITATION.cff; update Methodology and Research agenda.
 - Fix the GitHub Pages base path and load export libraries on demand.
 
-## 1.0.0
+## 1.0.0 — December 10, 2026
 
-Release date pending. This initial version is a public-source macro-financial
+This initial version is a public-source macro-financial
 screening prototype, not a validated U.S. bank early-warning model.
 
 - Use direct browser requests for World Bank and Frankfurter public APIs.

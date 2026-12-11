@@ -402,3 +402,14 @@ No collaborators are listed unless permission to identify them has been confirme
 Released under the MIT License.
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release notes.
+
+### Version record
+
+| Version | Released | Commit | View | Source |
+| --- | --- | --- | --- | --- |
+| 2.0.0 | December 11, 2026 | tag `v2.0.0` | [Live application](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/) | [Release](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/releases/tag/v2.0.0) |
+| 1.0.0 | December 10, 2026 | tag `v1.0.0` (d146999) | [Archived copy](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/v1/) | [Release](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/releases/tag/v1.0.0) |
+
+Each release after 1.0.0 has a frozen copy of the data published on its
+release date attached as a zip file, because the live data is rebuilt weekly.
+Version 1.0.0 is rebuilt from its tag and served unchanged at `/v1/`.
