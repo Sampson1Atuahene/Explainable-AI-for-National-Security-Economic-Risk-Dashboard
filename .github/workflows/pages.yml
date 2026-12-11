@@ -3,6 +3,9 @@ name: Deploy ATLAS to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Weekly data refresh (Mondays 11:17 UTC): new FDIC quarters, failures and FRED releases.
+    - cron: "17 11 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -17,9 +20,37 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - name: Install pipeline dependencies
+        run: pip install -r pipeline/requirements.txt
+
+      - name: Test pipeline
+        run: python -m unittest pipeline/test_pipeline.py
+
+      - name: Keep the last published data as a fallback
+        continue-on-error: true
+        run: |
+          mkdir -p public/data
+          base="https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/data"
+          for f in manifest.json stress.json stress_composite.csv bank_model.json banks_latest.json banks_latest.csv states.json states.csv failures.json failures.csv; do
+            curl -fsSL --retry 2 "$base/$f" -o "public/data/$f.tmp" && mv "public/data/$f.tmp" "public/data/$f" || rm -f "public/data/$f.tmp"
+          done
+          ls -la public/data
+
+      - name: Build data from FDIC and FRED
+        continue-on-error: true
+        run: python pipeline/build_data.py --out public/data
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -29,6 +60,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Test app
+        run: CI=true npm test -- --watchAll=false
 
       - name: Build
         env:
