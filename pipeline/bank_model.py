@@ -19,6 +19,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 HORIZON_DAYS = 365
+# Model scope: banks under $250 billion in total assets (FDIC reports assets in
+# thousands of dollars). Larger banks have almost no failure precedent in the data
+# (one, in 2008) and are assessed in the Federal Reserve's supervisory stress tests.
+SCOPE_MAX_ASSETS = 250_000_000
 TRAIN_END = pd.Timestamp("2020-12-31")
 TEST_START = pd.Timestamp("2021-12-31")
 
@@ -187,8 +191,10 @@ def evaluate(labeled, failures, as_of):
 
 def train_and_score(panel, failures):
     feats = build_features(panel)
-    labeled_all = add_labels(feats, failures)
-    as_of = labeled_all["REPDTE"].max()
+    labeled_full = add_labels(feats, failures)
+    as_of = labeled_full["REPDTE"].max()
+    out_of_scope = labeled_full[(labeled_full["REPDTE"] == as_of) & (labeled_full["ASSET"] >= SCOPE_MAX_ASSETS)]
+    labeled_all = labeled_full[labeled_full["ASSET"] < SCOPE_MAX_ASSETS]
     label_cutoff = as_of - pd.Timedelta(days=HORIZON_DAYS)
 
     metrics, cases = evaluate(labeled_all, failures, as_of)
@@ -205,12 +211,15 @@ def train_and_score(panel, failures):
         [{"feature": FEATURE_KEYS[i], "mean_abs_shap": round(float(v), 4)} for i, v in enumerate(importance)],
         key=lambda d: -d["mean_abs_shap"])
 
+    fails = failures.dropna(subset=["FAILDATE"])
+    failed_since = {int(c): d for c, d in zip(fails["CERT"], fails["FAILDATE"]) if d > as_of}
     banks = []
     for (idx, row), srow in zip(latest.iterrows(), sv):
+        failed_on = failed_since.get(int(row["CERT"]))
         banks.append([
             int(row["CERT"]), str(row["NAME"]).title(), str(row["STATE"]).title(),
             round(float(row["ASSET"]) / 1e6, 3), round(float(row["score"]), 5), round(float(row["pct"]), 1),
-            _drivers(srow, row),
+            _drivers(srow, row), failed_on.strftime("%Y-%m-%d") if failed_on is not None else None,
         ])
     banks.sort(key=lambda b: -b[4])
 
@@ -225,6 +234,12 @@ def train_and_score(panel, failures):
             "period": f"{train['REPDTE'].min():%Y-%m} to {train['REPDTE'].max():%Y-%m}",
             "rows": int(len(train)), "failure_rows": int(train["label"].sum()),
         },
+        "scope": {
+            "max_assets_bn": SCOPE_MAX_ASSETS / 1e6,
+            "excluded_latest": sorted(
+                [{"name": str(r["NAME"]).title(), "assets_bn": round(float(r["ASSET"]) / 1e6, 1)} for _, r in out_of_scope.iterrows()],
+                key=lambda d: -d["assets_bn"]),
+        },
         "validation": metrics,
         "case_studies": cases,
         "global_importance": global_importance,
@@ -235,5 +250,7 @@ def train_and_score(panel, failures):
             "above_20pct": int((latest["score"] >= 0.20).sum()),
         },
     }
-    columns = ["cert", "name", "state", "assets_bn", "score", "percentile", "drivers"]
-    return model_meta, {"as_of_report_date": as_of.strftime("%Y-%m-%d"), "columns": columns, "rows": banks}, latest
+    columns = ["cert", "name", "state", "assets_bn", "score", "percentile", "drivers", "failed_on"]
+    # Out-of-scope banks are returned unscored so state totals still include them.
+    latest_all = pd.concat([latest, out_of_scope.assign(score=np.nan, pct=np.nan)], ignore_index=True)
+    return model_meta, {"as_of_report_date": as_of.strftime("%Y-%m-%d"), "columns": columns, "rows": banks}, latest_all

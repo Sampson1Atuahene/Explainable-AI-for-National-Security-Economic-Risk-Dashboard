@@ -141,9 +141,9 @@ def build_states(latest_scored, failures, fred):
         entry = {
             "code": abbr, "name": name, "banks": int(len(banks)),
             "assets_bn": round(float(banks["ASSET"].sum()) / 1e6, 1),
-            "median_score": None if banks.empty else round(float(banks["score"].median()), 5),
+            "median_score": None if banks["score"].dropna().empty else round(float(banks["score"].median()), 5),
             "high_risk_banks": int((banks["score"] >= top_decile).sum()),
-            "high_risk_share": None if banks.empty else round(float((banks["score"] >= top_decile).mean() * 100), 1),
+            "high_risk_share": None if banks["score"].dropna().empty else round(float((banks["score"].dropna() >= top_decile).mean() * 100), 1),
             "failures_since_2008": int(len(f)),
             "failed_assets_since_2008_bn": round(float(pd.to_numeric(f["QBFASSET"], errors="coerce").sum()) / 1e6, 1),
         }

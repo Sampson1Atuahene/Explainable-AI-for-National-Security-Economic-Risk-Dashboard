@@ -73,11 +73,23 @@ class StressTests(unittest.TestCase):
         self.assertEqual(stress.build_stress(raw)["composite"]["components_used"], 5)
 
 
+class ScopeTests(unittest.TestCase):
+    def test_largest_banks_are_excluded_from_scoring(self):
+        panel, failures, _ = build_data.load_synthetic()
+        latest = panel["REPDTE"].max()
+        big = panel[panel["REPDTE"] == latest].index[0]
+        panel.loc[big, "ASSET"] = bank_model.SCOPE_MAX_ASSETS * 2
+        cert = int(panel.loc[big, "CERT"])
+        meta, banks, _ = bank_model.train_and_score(panel, failures)
+        self.assertNotIn(cert, [r[0] for r in banks["rows"]])
+        self.assertEqual(len(meta["scope"]["excluded_latest"]), 1)
+
+
 class EndToEndTests(unittest.TestCase):
     def test_synthetic_build_produces_valid_outputs(self):
         panel, failures, fred = build_data.load_synthetic()
         meta, banks, latest = bank_model.train_and_score(panel, failures)
-        self.assertEqual(len(banks["rows"]), len(latest))
+        self.assertEqual(len(banks["rows"]), int(latest["score"].notna().sum()))
         self.assertGreater(meta["validation"]["roc_auc"], 0.7)
         scores = [r[4] for r in banks["rows"]]
         self.assertEqual(scores, sorted(scores, reverse=True))
