@@ -1,7 +1,7 @@
 import React from 'react';
 import { BookOpen, Code2, Mail, UserRound } from 'lucide-react';
 
-const REPOSITORY_URL = 'https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience';
+const REPOSITORY_URL = 'https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard';
 const CHANGELOG_URL = `${REPOSITORY_URL}/blob/main/CHANGELOG.md`;
 
 function About() {
@@ -41,9 +41,9 @@ function About() {
         <article className="panel about-card">
           <div className="methodology-icon"><Code2 size={18} /></div>
           <p className="eyebrow">VERSION &amp; CITATION</p>
-          <h3>Version 1.0.0</h3>
+          <h3>Version 2.0.0</h3>
           <p>ATLAS is a public research prototype.</p>
-          <blockquote>Atuahene, S. A. (2026). <em>ATLAS: Explainable AI for U.S. Economic Resilience</em> (Version 1.0.0) [Computer software]. GitHub. <a href={REPOSITORY_URL} rel="noreferrer" target="_blank">{REPOSITORY_URL}</a></blockquote>
+          <blockquote>Atuahene, S. A. (2026). <em>ATLAS: Explainable AI for U.S. Economic Resilience</em> (Version 2.0.0) [Computer software]. GitHub. <a href={REPOSITORY_URL} rel="noreferrer" target="_blank">{REPOSITORY_URL}</a></blockquote>
           <p><a href={REPOSITORY_URL} rel="noreferrer" target="_blank">View source code on GitHub</a></p>
           <p><a href={CHANGELOG_URL} rel="noreferrer" target="_blank">View project changelog</a></p>
           <p>Released under the MIT License.</p>
@@ -52,8 +52,8 @@ function About() {
 
       <article className="panel about-card">
         <p className="eyebrow">CHANGELOG</p>
-        <h3>Version 1.0.0</h3>
-        <p>Research dashboard for explainable systemic-risk analysis and macroeconomic policy context. This build is not a validated U.S. bank early-warning model.</p>
+        <h3>Version 2.0.0</h3>
+        <p>Research dashboard for explainable systemic-risk analysis and macroeconomic policy context. It includes a U.S. financial stress monitor, an explainable bank early-warning model validated out-of-time, a state view and open data downloads.</p>
       </article>
     </section>
   );

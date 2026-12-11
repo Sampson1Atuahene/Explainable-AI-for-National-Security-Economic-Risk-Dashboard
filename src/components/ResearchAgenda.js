@@ -5,10 +5,10 @@ const RESEARCH_AREAS = [
   {
     icon: Activity,
     title: 'Systemic financial-risk early warning',
-    status: 'Research direction',
+    status: 'Implemented · expanding',
     summary: 'Develop interpretable predictive models that combine macroeconomic and banking data to identify emerging financial stress and make the signals traceable to their inputs.',
     methods: 'Proposed: longitudinal banking data, time-series features, explainable machine learning, and outcome-based validation.',
-    current: 'Prototype today: public country-level indicators and a transparent weighted screening index. No bank-level model or crisis probability is implemented.',
+    current: 'Implemented: an XGBoost bank early-warning model on FDIC Call Reports with TreeSHAP explanations and out-of-time validation, plus a U.S. stress composite with exact attribution. Next: add supervisory-style peer groups and liquidity data.',
   },
   {
     icon: BrainCircuit,
@@ -16,7 +16,7 @@ const RESEARCH_AREAS = [
     status: 'Research direction',
     summary: 'Study how fiscal and monetary policy conditions relate to inflation, employment, growth, and financial stability, with evidence that analysts can inspect.',
     methods: 'Proposed: econometric analysis and interpretable predictive methods using well-documented macroeconomic data.',
-    current: 'Prototype today: annual reported indicators and exploratory trend projections. No causal policy effect is estimated.',
+    current: 'Today: annual indicators, Federal Reserve stress and credit series, and state labor-market data. No causal policy effect is estimated yet.',
   },
   {
     icon: Network,
@@ -36,7 +36,7 @@ function ResearchAgenda() {
         <div>
           <p className="eyebrow">DR. SAMPSON ATUAHENE · RESEARCH PROGRAM</p>
           <h2>Explainable AI for financial stability and economic resilience</h2>
-          <p>ATLAS translates Dr. Atuahene’s proposed research direction into a transparent public prototype. The agenda integrates explainable AI with advanced quantitative and machine-learning methods to detect systemic financial risk, evaluate macroeconomic policy impacts, and strengthen data-driven decisions in the United States.</p>
+          <p>ATLAS puts Dr. Atuahene’s research direction into a transparent public application. The agenda integrates explainable AI with advanced quantitative and machine-learning methods to detect systemic financial risk, evaluate macroeconomic policy impacts, and strengthen data-driven decisions in the United States.</p>
         </div>
       </section>
 
@@ -59,7 +59,7 @@ function ResearchAgenda() {
         <ShieldCheck size={19} />
         <div>
           <strong>Evidence first; claims stay proportional to implementation.</strong>
-          <p>The prototype is not a trained or validated AI system, bank-solvency assessment, real-time monitor, or policy-causality engine. Future model claims require suitable data, transparent evaluation, and independent validation.</p>
+          <p>Every model result is published with its validation metrics, data sources and limitations. ATLAS is not a bank-solvency assessment, supervisory rating, real-time monitor or policy-causality engine, and it has not been independently validated.</p>
         </div>
       </section>
     </section>
