@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   snapshot:
-    if: (github.event.release.tag_name || inputs.tag) != 'v1.0.0'
+    if: ${{ !startsWith(github.event.release.tag_name || inputs.tag, 'v1.') }}
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}

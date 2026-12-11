@@ -73,22 +73,22 @@ jobs:
           REACT_APP_ASSISTANT_API_URL: ${{ vars.ASSISTANT_API_URL }}
         run: npm run build
 
-      - name: Check out archived version 1.0.0
+      - name: Check out archived version 1.1.0
         uses: actions/checkout@v4
         with:
-          ref: v1.0.0
-          path: archive/v1
+          ref: v1.1.0
+          path: archive/v1.1
 
-      - name: Build archived version 1.0.0 at /v1/
+      - name: Build archived version 1.1.0 at /v1.1/
         continue-on-error: true
-        working-directory: archive/v1
+        working-directory: archive/v1.1
         env:
           PUBLIC_URL: .
         run: |
           npm ci
           npm run build
-          mkdir -p ../../build/v1
-          cp -r build/. ../../build/v1/
+          mkdir -p ../../build/v1.1
+          cp -r build/. ../../build/v1.1/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
