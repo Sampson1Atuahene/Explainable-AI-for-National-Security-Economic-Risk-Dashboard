@@ -46,7 +46,7 @@ function About() {
           <blockquote>Atuahene, S. A. (2026). <em>ATLAS: Explainable AI for U.S. Economic Resilience</em> (Version 2.0.0) [Computer software]. GitHub. <a href={REPOSITORY_URL} rel="noreferrer" target="_blank">{REPOSITORY_URL}</a></blockquote>
           <p><a href={REPOSITORY_URL} rel="noreferrer" target="_blank">View source code on GitHub</a></p>
           <p><a href={CHANGELOG_URL} rel="noreferrer" target="_blank">View project changelog</a></p>
-          <p><a href={`${REPOSITORY_URL}/releases`} rel="noreferrer" target="_blank">View all released versions</a> · <a href="./v1/" rel="noreferrer" target="_blank">Open archived version 1.0.0</a></p>
+          <p><a href={`${REPOSITORY_URL}/releases`} rel="noreferrer" target="_blank">View all released versions</a> · <a href="./v1.1/" rel="noreferrer" target="_blank">Open archived version 1.1.0</a></p>
           <p>Released under the MIT License.</p>
         </article>
       </div>
