@@ -7,7 +7,7 @@
 | Task | Estimate the probability that an FDIC-insured bank fails within 12 months of a quarterly report date |
 | Algorithm | Gradient-boosted decision trees (XGBoost, 350 trees, depth 4, learning rate 0.05) |
 | Explanations | Exact TreeSHAP values (XGBoost `pred_contribs`), in log-odds, for every bank and factor |
-| Inputs | 17 ratios computed from public FDIC Call Report data |
+| Inputs | 16 ratios computed from public FDIC Call Report data |
 | Outcome data | FDIC failed-bank list (resolution type "FAILURE"; assistance transactions excluded) |
 | Refresh | Weekly, by GitHub Actions; metrics in `public/data/bank_model.json` |
 | Code | `pipeline/bank_model.py`, tests in `pipeline/test_pipeline.py` |
@@ -34,8 +34,12 @@ uninsured deposit share; unrealized gains/losses on securities relative to
 equity (available-for-sale and held-to-maturity); securities to assets; cash to
 assets; brokered deposit share; Federal Home Loan Bank advances to assets;
 commercial real-estate loans to equity; loans to deposits; one-year asset
-growth; bank size (log assets). Ratios are winsorized at the 0.2nd and 99.8th
-percentiles. Missing values are handled natively by XGBoost.
+growth. Ratios are winsorized at the 0.2nd and 99.8th percentiles. Missing
+values are handled natively by XGBoost.
+
+Bank size is deliberately excluded. Few very large banks have failed, so a size
+input led the model to flag the largest U.S. banks by extrapolation rather than
+because of their balance sheets.
 
 ## Training and evaluation
 

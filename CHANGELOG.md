@@ -5,7 +5,7 @@
 - Add the U.S. financial stress monitor: eight Federal Reserve and BLS series,
   standardized and averaged, with exact per-indicator attribution and a
   plain-language explanation.
-- Add the bank early-warning model: XGBoost on 17 FDIC Call Report ratios,
+- Add the bank early-warning model: XGBoost on 16 FDIC Call Report ratios,
   TreeSHAP explanations for every insured bank, out-of-time validation against
   a logistic baseline, and backtest case studies.
 - Add the state view (tile map and table) and the Open data & citation page

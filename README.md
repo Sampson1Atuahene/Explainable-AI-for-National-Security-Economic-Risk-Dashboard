@@ -27,9 +27,9 @@ reading in plain language.
 
 **Bank early-warning model** (`#banks`). A gradient-boosted tree model
 (XGBoost) scores every FDIC-insured bank on its probability of failing within
-12 months, using 17 Call Report ratios: capital, asset quality, earnings,
+12 months, using 16 Call Report ratios: capital, asset quality, earnings,
 uninsured deposits, unrealized securities losses, brokered and wholesale
-funding, commercial real-estate concentration, growth and size. Each score is
+funding, commercial real-estate concentration and growth. Each score is
 decomposed into exact per-factor TreeSHAP contributions. An evaluation model
 trained only on reports through 2020 is tested on later reports, including the
 2023 regional bank failures, and compared with a two-ratio logistic baseline.
