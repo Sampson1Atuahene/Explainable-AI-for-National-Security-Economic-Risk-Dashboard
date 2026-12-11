@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0
+
+- Add the U.S. financial stress monitor: eight Federal Reserve and BLS series,
+  standardized and averaged, with exact per-indicator attribution and a
+  plain-language explanation.
+- Add the bank early-warning model: XGBoost on 17 FDIC Call Report ratios,
+  TreeSHAP explanations for every insured bank, out-of-time validation against
+  a logistic baseline, and backtest case studies.
+- Add the state view (tile map and table) and the Open data & citation page
+  with JSON/CSV downloads.
+- Add the Python data pipeline with tests and a weekly automated rebuild.
+- Add MODEL_CARD.md and CITATION.cff; update Methodology and Research agenda.
+- Fix the GitHub Pages base path and load export libraries on demand.
+
 ## 1.0.0
 
 Release date pending. This initial version is a public-source macro-financial

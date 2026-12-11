@@ -1,44 +1,73 @@
 # ATLAS: Explainable AI for Systemic Financial Risk
 
-ATLAS is the public research dashboard of **Dr. Sampson Atuahene**. It reflects
-his proposed national-interest work: integrating explainable AI and advanced
-machine-learning concepts with transparent analysis of systemic financial risk,
-macroeconomic policy impacts, and U.S. economic resilience. The current build
-is a public-source screening and research prototype; it is **not a trained
-bank early-warning model**.
+ATLAS is an open, explainable early-warning application for U.S. financial
+stability, developed by **Dr. Sampson Atuahene**. It combines public data from
+the FDIC, the Federal Reserve System, the Bureau of Labor Statistics and the
+World Bank with machine-learning models whose every output can be traced to
+its inputs.
 
 | Project information | |
 | --- | --- |
-| Status | Public prototype · Version 1.0.0 |
-| Default geography | United States |
-| Main data | World Bank Indicators API; Frankfurter / ECB daily FX reference |
-| Interface | Project walkthrough, Financial risk, Research agenda, Policy & market context, Methodology, About |
-| Deployment | [GitHub Pages](https://sampson1atuahene.github.io/ATLAS-Explainable-AI-Economic-Resilience/) |
-| Source | [GitHub repository](https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience) |
+| Status | Version 2.0.0 · data rebuilt weekly |
+| Live application | [sampson1atuahene.github.io/…](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/) |
+| Data | FDIC BankFind Suite, FRED (Federal Reserve, BLS), World Bank, Frankfurter / ECB |
+| Models | U.S. financial stress composite; XGBoost bank early-warning model with TreeSHAP |
+| Documentation | [Model card](./MODEL_CARD.md) · [Citation](./CITATION.cff) · [Changelog](./CHANGELOG.md) |
+| License | MIT |
 
-## What the app currently does
+## What ATLAS does
 
-- Opens on the United States and lets users select other countries or World
-  Bank regional aggregates.
-- Retrieves public World Bank macroeconomic and financial indicator series
-  directly in the browser.
-- Displays latest available observations, historical annual series, source
-  codes, source periods, coverage, and a transparent weighted screening index.
-- Shows the contribution of scored inputs to that index. These are
-  **rule-based index contributions**, not SHAP values or causal explanations.
-- Displays a daily USD exchange-rate reference snapshot for ten currencies.
-- Exports the indicator data to Excel and a dated PDF screening brief.
-- Includes indicator series codes, periods, units, category, and geography in
-  the Excel export; the PDF includes author, generation date, source, coverage,
-  screening method, and caveats.
-- Provides Methodology and About pages, a data dictionary, and a downloadable
-  methodology PDF.
-- Includes a Research agenda page that separates the NIW-aligned research
-  direction from capabilities available in the current prototype.
-- Provides on-demand explanations for key figures and chart points.
-- Includes a four-minute reviewer walkthrough with current data-source status
-  and clear prototype limitations.
-- Shows unavailable observations as “No data” rather than imputing a value.
+**U.S. financial stress monitor** (`#stress`). Eight public indicators —
+St. Louis Fed and Chicago Fed stress/conditions indexes, the Treasury yield
+curve, bank lending standards, loan and commercial real-estate delinquency,
+unemployment change and inflation distance from target — are standardized and
+averaged. Because the composite is a simple average, each indicator's
+contribution adds up exactly to the headline number, and the page explains the
+reading in plain language.
+
+**Bank early-warning model** (`#banks`). A gradient-boosted tree model
+(XGBoost) scores every FDIC-insured bank on its probability of failing within
+12 months, using 17 Call Report ratios: capital, asset quality, earnings,
+uninsured deposits, unrealized securities losses, brokered and wholesale
+funding, commercial real-estate concentration, growth and size. Each score is
+decomposed into exact per-factor TreeSHAP contributions. An evaluation model
+trained only on reports through 2020 is tested on later reports, including the
+2023 regional bank failures, and compared with a two-ratio logistic baseline.
+Metrics and case studies are recomputed and published on every build.
+
+**State view** (`#states`). A tile map and ranked table of bank concentration,
+model scores, unemployment and failure history for the 50 states and D.C.
+
+**Open data & citation** (`#data`). Every number shown is downloadable as JSON
+or CSV at a stable URL, with code examples and a citation.
+
+**Macro screen** (`#overview`) and **Policy & market context** (`#analysis`).
+World Bank indicators for the United States or any other country, a
+transparent weighted screening index, FX reference rates, Excel and PDF
+exports. The macro screen's contributions are rule-based weights, not SHAP
+values.
+
+## Data pipeline
+
+`pipeline/` contains the Python code that builds the files in `public/data/`:
+
+| File | Role |
+| --- | --- |
+| `sources.py` | Downloads FDIC financial reports and failures, and FRED series |
+| `stress.py` | Builds the stress composite and its exact attribution |
+| `bank_model.py` | Features, labels, out-of-time evaluation, training, TreeSHAP |
+| `build_data.py` | Runs everything and writes JSON/CSV (`--synthetic` for offline tests) |
+| `test_pipeline.py` | Unit and end-to-end tests |
+
+```bash
+pip install -r pipeline/requirements.txt
+python -m unittest pipeline/test_pipeline.py
+python pipeline/build_data.py --out public/data
+```
+
+The GitHub Actions workflow runs the pipeline on every push and every Monday,
+then builds and deploys the site. If a source is temporarily unavailable, the
+previously published file for that section is kept.
 
 World Bank and Frankfurter requests are made directly by the browser. The
 economic data feeds do not depend on a private API key or application server.
@@ -103,7 +132,7 @@ point, to open an explanation of the metric, period, and limitations.
 
 ### Project walkthrough
 
-The Project walkthrough provides a short reviewer walkthrough, current source status,
+The Project walkthrough provides a short guided walkthrough, current source status,
 and a suggested description that distinguishes implemented capabilities from
 future research. It is designed to help present the prototype accurately; it
 does not create sample or simulated observations.
@@ -233,8 +262,8 @@ statistical confidence or model performance.
 ### Install and start
 
 ```bash
-git clone https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience.git
-cd ATLAS-Explainable-AI-Economic-Resilience
+git clone https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard.git
+cd Explainable-AI-for-National-Security-Economic-Risk-Dashboard
 npm ci
 npm start
 ```
@@ -297,11 +326,12 @@ browser to the public provider APIs.
 ## Deployment
 
 The GitHub Actions workflow at `.github/workflows/pages.yml` runs on pushes to
-`main` and on manual dispatch. It installs the locked npm dependencies, builds
-the React app, and deploys the `build/` directory to GitHub Pages.
+`main`, every Monday, and on manual dispatch. It runs the Python pipeline and
+its tests, runs the app tests, builds the React app, and deploys `build/` to
+GitHub Pages. In **Settings → Pages**, the source should be **GitHub Actions**.
 
-- [Open the deployed app](https://sampson1atuahene.github.io/ATLAS-Explainable-AI-Economic-Resilience/)
-- [View deployment workflow runs](https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience/actions/workflows/pages.yml)
+- [Open the deployed app](https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/)
+- [View deployment workflow runs](https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/actions/workflows/pages.yml)
 
 After changing repository settings or its name, verify the Pages URL in the
 repository's **Settings → Pages** and update these links if GitHub does not
@@ -316,19 +346,27 @@ src/
   App.js                    Dashboard, API loading, scoring, and exports
   components/
     About.js                Author, research basis, citation, and project status
-    Demonstration.js        Reviewer walkthrough and source-status checklist
+    Demonstration.js        Guided walkthrough and source-status checklist
     FigureExplanation.js    Accessible figure explanations and dialogs
     Methodology.js          Methodology, data dictionary, and PDF download
-    ResearchAgenda.js       NIW-aligned research program and prototype status
+    ResearchAgenda.js       Research program and implementation status
     TimeAnalysis.js         Reporting-horizon availability and annual charts
+  pages/
+    StressMonitor.js        U.S. financial stress composite and attribution
+    BankWarning.js          Bank early-warning scores, TreeSHAP factors, backtest
+    StateView.js            State tile map and table
+    DataAccess.js           Downloads, API examples, citation
   config/
     geography.js            World Bank regions and country filtering
   utils/
     fxHistory.js            Frankfurter v2 latest and historical FX helpers
     worldBank.js            World Bank fetch helper
     worldBank.test.js       Direct-fetch behavior tests
+    explain.js              Contribution analysis for the macro screen
+    useAtlasData.js         Loads the pipeline's published data files
+pipeline/                   Python data pipeline and models (see above)
 .github/workflows/
-  pages.yml                 Static build and GitHub Pages deployment
+  pages.yml                 Weekly data build, tests and GitHub Pages deployment
 CHANGELOG.md                Release notes
 README.md                   Project overview and usage documentation
 ```
@@ -355,11 +393,11 @@ No collaborators are listed unless permission to identify them has been confirme
 
 ## Version, citation, and license
 
-**Version 1.0.0.** The release citation is:
+**Version 2.0.0.** The release citation is:
 
 > Atuahene, S. A. (2026). *ATLAS: Explainable AI for U.S. Economic Resilience*
-> (Version 1.0.0) [Computer software]. GitHub.
-> https://github.com/Sampson1Atuahene/ATLAS-Explainable-AI-Economic-Resilience
+> (Version 2.0.0) [Computer software]. GitHub.
+> https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard
 
 Released under the MIT License.
 

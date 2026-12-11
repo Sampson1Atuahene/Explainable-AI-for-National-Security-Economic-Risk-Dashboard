@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use ATLAS or its data, please cite it as below."
+title: "ATLAS: Explainable AI for U.S. Economic Resilience"
+type: software
+authors:
+  - family-names: Atuahene
+    given-names: Sampson Agyapong
+version: 2.0.0
+license: MIT
+repository-code: "https://github.com/Sampson1Atuahene/Explainable-AI-for-National-Security-Economic-Risk-Dashboard"
+url: "https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/"
+keywords:
+  - explainable AI
+  - financial stability
+  - bank failure prediction
+  - systemic risk
+  - SHAP
+  - early warning

@@ -27,3 +27,7 @@ yarn-error.log*
 
 # OS
 Thumbs.db
+
+# Pipeline output (built by GitHub Actions)
+/public/data/
+__pycache__/
