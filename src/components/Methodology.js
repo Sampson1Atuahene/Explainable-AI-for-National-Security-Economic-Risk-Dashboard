@@ -43,7 +43,7 @@ function Methodology({ geography, coverage, indicatorCount, indicators, lastRefr
     });
     addText('FX reference rates: Frankfurter / European Central Bank; daily; USD base; no World Bank series code.');
     addText('Stress composite: eight Federal Reserve and BLS series (FRED), each standardized over 1990 to present with higher values meaning more stress; the composite is their average, so each component contributes exactly z/n.');
-    addText('Bank early-warning model: gradient-boosted trees (XGBoost) on 17 FDIC Call Report ratios; label = failure within 12 months; evaluation model trained on reports to 2020 and tested out-of-time on later reports; per-bank explanations are exact TreeSHAP values. Validation metrics are published in bank_model.json and on the Bank early warning page. The macro screen contributions are weighted-index contributions, not SHAP values.');
+    addText('Bank early-warning model: gradient-boosted trees (XGBoost) on 16 FDIC Call Report ratios; label = failure within 12 months; evaluation model trained on reports to 2020 and tested out-of-time on later reports; per-bank explanations are exact TreeSHAP values. Validation metrics are published in bank_model.json and on the Bank early warning page. The macro screen contributions are weighted-index contributions, not SHAP values.');
     addText('Model risk: the project follows the documentation, outcomes-analysis and monitoring practices described in Federal Reserve SR 11-7 but has not been independently validated, and does not claim compliance.');
     document.save(`atlas-methodology-${new Date().toISOString().slice(0, 10)}.pdf`);
   };
