@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, X, ExternalLink } from 'lucide-react';
 import { loadAtlasData } from '../utils/useAtlasData';
 import { respond, SUGGESTIONS, FISI_FILES } from '../fisi/engine';
+import { wikiSummary } from '../fisi/wikipedia';
 
 const MAX_LENGTH = 300;
 export const OPEN_FISI_EVENT = 'atlas:open-fisi';
@@ -11,6 +12,35 @@ function Rich({ text }) {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => (
     part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : <React.Fragment key={i}>{part}</React.Fragment>
   ));
+}
+
+function WikiBox({ question }) {
+  const [state, setState] = useState({ loading: true });
+  useEffect(() => {
+    let active = true;
+    wikiSummary(question)
+      .then((result) => active && setState({ result }))
+      .catch(() => active && setState({ error: true }));
+    return () => { active = false; };
+  }, [question]);
+  return (
+    <div className="fisi-wiki">
+      <div className="fisi-wiki-label">From Wikipedia · not ATLAS data</div>
+      {state.loading && <p className="fisi-note">Looking it up on Wikipedia…</p>}
+      {state.error && <p className="fisi-note">Wikipedia couldn't be reached just now. Please try again in a moment.</p>}
+      {!state.loading && !state.error && !state.result && <p className="fisi-note">Wikipedia has no article that matches this question.</p>}
+      {state.result && (
+        <>
+          <p>{state.result.extract}</p>
+          <p className="fisi-wiki-credit">
+            <a href={state.result.url} target="_blank" rel="noopener noreferrer">Read “{state.result.title}” on Wikipedia <ExternalLink size={11} aria-hidden="true" /></a>
+            {' · Text under '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+          </p>
+        </>
+      )}
+    </div>
+  );
 }
 
 function Answer({ reply, onAsk, onNavigate }) {
@@ -28,6 +58,7 @@ function Answer({ reply, onAsk, onNavigate }) {
         }
         return <p key={i} className={b.type === 'note' ? 'fisi-note' : undefined}><Rich text={b.text} /></p>;
       })}
+      {reply.web && <WikiBox question={reply.web} />}
       {reply.sources.length > 0 && (
         <div className="fisi-sources">
           <span>Source:</span>
@@ -135,7 +166,7 @@ export default function FisiChat() {
           <header className="fisi-head">
             <div>
               <strong>FISI</strong>
-              <small>Answers from ATLAS's published public data. Not financial advice.</small>
+              <small>Answers from ATLAS's published public data, with labelled Wikipedia summaries for other questions. Not financial advice.</small>
             </div>
             <button type="button" className="fisi-close" onClick={() => { setOpen(false); launcherRef.current?.focus(); }} aria-label="Close FISI">
               <X size={18} />
@@ -144,7 +175,7 @@ export default function FisiChat() {
           <div className="fisi-log" ref={listRef} aria-live="polite">
             {messages.length === 0 && (
               <div className="fisi-msg fisi-msg-fisi">
-                <p>Hello, I'm <strong>FISI</strong>. Ask me about U.S. financial stress, any FDIC-insured bank, a state, bank failures, or how the ATLAS models work. Every answer comes with its source.</p>
+                <p>Hello, I'm <strong>FISI</strong>. Ask me about U.S. financial stress, any FDIC-insured bank, a state, bank failures, or how the ATLAS models work. For anything else, I'll show a short Wikipedia summary. Every answer comes with its source.</p>
                 <div className="fisi-chips">
                   {SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => ask(s)}>{s}</button>)}
                 </div>
