@@ -50,6 +50,10 @@ jobs:
 
       - name: Build data from FDIC and FRED
         continue-on-error: true
+        timeout-minutes: 30
+        env:
+          # Optional: a free FRED API key stored as a repository secret makes FRED downloads reliable.
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python pipeline/build_data.py --out public/data
 
       - name: Setup Node
