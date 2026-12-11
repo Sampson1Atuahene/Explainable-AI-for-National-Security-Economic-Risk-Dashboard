@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (live on the site since December 11, 2026)
+
+- Add FISI, a question-and-answer assistant on every page ("Ask FISI").
+  FISI answers in the browser from the same published JSON files the app
+  shows (stress composite, bank scores and TreeSHAP factors, states, bank
+  failures, model validation), cites the source and date of every answer,
+  and says so when a question is outside that data. It uses no external AI
+  service or API key.
+
 ## 2.0.0 — December 11, 2026
 
 - Add the U.S. financial stress monitor: eight Federal Reserve and BLS series,
