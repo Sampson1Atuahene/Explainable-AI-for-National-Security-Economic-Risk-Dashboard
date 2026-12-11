@@ -1,0 +1,38 @@
+name: Attach data snapshot to release
+
+# The live data is rebuilt weekly. When a release is published, this keeps a
+# frozen copy of the data the application showed on that date with the release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the current data to
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    if: (github.event.release.tag_name || inputs.tag) != 'v1.0.0'
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the published data
+        run: |
+          mkdir -p snapshot
+          base="https://sampson1atuahene.github.io/Explainable-AI-for-National-Security-Economic-Risk-Dashboard/data"
+          for f in manifest.json stress.json stress_composite.csv bank_model.json banks_latest.json banks_latest.csv states.json states.csv failures.json failures.csv; do
+            curl -fsSL --retry 3 "$base/$f" -o "snapshot/$f"
+          done
+          name="ATLAS_${TAG}_data_snapshot_$(date -u +%Y-%m-%d).zip"
+          (cd snapshot && zip -q -r "../$name" .)
+          echo "ZIP=$name" >> "$GITHUB_ENV"
+
+      - name: Attach the snapshot to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$ZIP" --repo "${{ github.repository }}" --clobber
