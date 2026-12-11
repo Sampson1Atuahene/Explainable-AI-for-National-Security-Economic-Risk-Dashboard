@@ -14,9 +14,10 @@
 - Add MODEL_CARD.md and CITATION.cff; update Methodology and Research agenda.
 - Fix the GitHub Pages base path and load export libraries on demand.
 
-## 1.0.0 — December 10, 2026
+## 1.1.0 — December 10, 2026
 
-This initial version is a public-source macro-financial
+Numbered 1.1.0 on December 11, 2026; the code itself (package.json and About
+page) still shows 1.0.0. This version is a public-source macro-financial
 screening prototype, not a validated U.S. bank early-warning model.
 
 - Use direct browser requests for World Bank and Frankfurter public APIs.
@@ -30,3 +31,12 @@ screening prototype, not a validated U.S. bank early-warning model.
 
 The FDIC/FFIEC bank model, 2023 back-test, FRED/ALFRED policy forecasts, SHAP
 analysis, DOI, and open-source license are not included in this release.
+
+## 1.0.0 — April 13, 2026
+
+First version of the application (commit f7588ba, April 13, 2026, 00:40 UTC;
+package.json version 1.0.0): React dashboard source (src/App.js), API and
+security configuration, stylesheet, HTML entry point and dependency manifest.
+As committed, the source does not compile: several chart components and one
+state setter it uses are not imported or defined. The first deployable build
+is version 1.1.0.
