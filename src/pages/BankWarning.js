@@ -51,6 +51,7 @@ function BankDetail({ bank, features, asOf }) {
           <span>percentile of {fmt.date(asOf)} model scores</span>
         </div>
       </div>
+      {bank[7] && <p className="atl-fine"><strong>This bank failed on {fmt.date(bank[7])}, after the report scored here.</strong></p>}
       <p className="atl-fine">Model score {fmt.prob(score)}: the estimated chance, from public financial ratios alone, that a bank with this profile fails within 12 months. Most banks score well below 1%.</p>
       <p className="eyebrow">WHY THIS SCORE · TOP FACTORS (TreeSHAP, log-odds)</p>
       <DriverBars drivers={drivers} features={features} />
@@ -111,6 +112,13 @@ export default function BankWarning() {
           ({v.test_period}) that it never saw, which include the 2023 regional bank failures. Each bank's score is split
           into exact per-factor contributions with TreeSHAP, so every number can be traced to the ratios behind it.
         </p>
+        {meta.scope && (
+          <p className="atl-fine">
+            Scope: banks with less than {fmt.bn(meta.scope.max_assets_bn)} in assets. The {meta.scope.excluded_latest.length} largest banks
+            {meta.scope.excluded_latest.length ? ` (${meta.scope.excluded_latest.map((b) => b.name).join(', ')})` : ''} are not scored: the data hold almost
+            no failures of comparable size, and these banks are assessed in the Federal Reserve's supervisory stress tests.
+          </p>
+        )}
         <p className="atl-fine">Research screening tool built only on public data. It is not a supervisory (CAMELS) rating, a credit rating or a statement about any bank's safety, and most deposits are protected by FDIC insurance up to the legal limit.</p>
       </section>
 
@@ -134,7 +142,7 @@ export default function BankWarning() {
                 {pageRows.map((r) => (
                   <tr key={r[0]} className={selected === r[0] ? 'selected' : ''} onClick={() => setSelected(r[0])} tabIndex={0}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(r[0]); } }}>
-                    <td><strong>{r[1]}</strong></td><td>{r[2]}</td><td className="num">{fmt.bn(r[3])}</td>
+                    <td><strong>{r[1]}</strong>{r[7] && <small>Failed {fmt.date(r[7])}</small>}</td><td>{r[2]}</td><td className="num">{fmt.bn(r[3])}</td>
                     <td className="num"><span className={`atl-pill ${r[5] >= 99 ? 'p-high' : r[5] >= 90 ? 'p-mid' : 'p-low'}`}>{r[5].toFixed(0)}</span></td>
                   </tr>
                 ))}
