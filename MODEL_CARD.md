@@ -12,6 +12,12 @@
 | Refresh | Weekly, by GitHub Actions; metrics in `public/data/bank_model.json` |
 | Code | `pipeline/bank_model.py`, tests in `pipeline/test_pipeline.py` |
 
+## Scope
+
+Banks with less than $250 billion in total assets. Larger banks are listed as
+not scored: the data hold almost no failures of comparable size (one, in 2008),
+and these banks are assessed in the Federal Reserve's supervisory stress tests.
+
 ## Intended use
 
 Research and public analysis of where financial fragility is building in the
