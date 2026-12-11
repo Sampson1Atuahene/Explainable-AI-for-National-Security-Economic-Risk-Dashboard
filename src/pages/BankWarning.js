@@ -106,8 +106,8 @@ export default function BankWarning() {
       <section className="panel atl-explainer">
         <p className="eyebrow">HOW IT WORKS</p>
         <p>
-          A gradient-boosted tree model learns which combinations of {features.length} public Call Report ratios preceded the
-          {` ${v.train_failures?.toLocaleString() ?? ''}`} bank failure observations in {v.train_period}. It is then tested only on later reports
+          A gradient-boosted tree model learns which combinations of {features.length} public Call Report ratios appeared in the
+          {` ${v.train_failures?.toLocaleString() ?? ''}`} quarterly reports filed within a year before a bank failure in {v.train_period}. It is then tested only on later reports
           ({v.test_period}) that it never saw, which include the 2023 regional bank failures. Each bank's score is split
           into exact per-factor contributions with TreeSHAP, so every number can be traced to the ratios behind it.
         </p>
